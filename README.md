@@ -1,11 +1,17 @@
 # T-6 Engineering Search
 
-[Open the demo](https://jrdn-r.github.io/WMS/)
+[Get the offline reader](https://jrdn-r.github.io/WMS/T6_Search_Reader.html) · [Try the fictional demo](https://jrdn-r.github.io/WMS/)
 
-This independent demonstration contains 14 fictional training records. No live service, credentials, or model are required. It provides no maintenance authority.
+## Offline reader
 
-Try **6z3 rib20 corrsion** or **nose gear door mismatch**. Open a title to inspect the matching text, or use the inline copy controls. The toggle chooses a light or dark appearance. The app saves only this preference in browser storage.
+1. Select **Download reader** and save T6_Search_Reader.html.
+2. Open the saved HTML in Edge or Chrome on an authorized computer.
+3. Select **Choose master TXT** and choose your local consolidated export.
 
-The hosted page is for fictional searches. It has no file upload or live system links. **Save offline** downloads this self-contained page. Open the saved file in a current browser to enable the local reader. Use only approved systems for any real work. Never commit or upload a real export or a preloaded edition to this repository.
+The reader includes the search engine, the attachment viewer and all controls. It contains no records or prebuilt index. It indexes the TXT on your computer each time you open it. File selection is disabled on the hosted pages. **Open WMS** requires your usual authorized access. The only saved preference is the light or dark theme.
 
-The complete browser code, styles, SVG and compressed fictional examples are inside index.html.
+## Public demo
+
+The demo has 14 fictional training requests. Try **6z3 rib20 corrsion** or **nose gear door mismatch**. Select a title for more detail. The copy controls copy an ID or the exact title.
+
+This independent tool provides no maintenance authority. Keep real records, indexes, searches and preloaded copies on systems authorized for the data. Never commit them to this public repository.

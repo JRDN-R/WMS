@@ -295,7 +295,7 @@ pre.verbatim{white-space:pre;overflow-x:auto}
 </svg>
 <div><h1>T-6 Engineering Search</h1>
 <div class="eyebrow"><span class="signal"></span><span id="edition">Offline</span></div></div></div>
-<nav><button id="guide">Search help</button><button id="change" hidden>Open TXT</button><a id="save" href="index.html" download="T6_Search_Reader.html" hidden>Save offline</a><theme-switch></theme-switch></nav>
+<nav><button id="guide">Search help</button><button id="change" hidden>Open TXT</button><a id="save" href="T6_Search_Reader.html" download="T6_Search_Reader.html" hidden>Download reader</a><theme-switch></theme-switch></nav>
 </div></header>
 <input hidden type="file" id="picker" accept=".txt,text/plain">
 <main class="frame">
@@ -1503,14 +1503,14 @@ let worker,info,searchNo=0,viewNo=0,results,record,route,stack=[],timer,ready=fa
 const hosted=location.protocol==='https:'||location.protocol==='http:';
 const edition=document.documentElement.dataset.edition;
 let demo=edition==='demo';
-$('save').hidden=!hosted||!demo;
+$('save').hidden=!hosted||edition==='archive';
 $('change').hidden=hosted;
 $('change').title='Use another master file in this tab';
 $('edition').textContent=demo?'Demo · Fictional records':'Offline';
 function updateSource(){
   $('edition').textContent=demo?'Demo · Fictional records':'Offline search';
   $('editionHelp').textContent=hosted?
-    'This preview uses fictional records only. Save offline to use the standalone reader. Only open real files in an authorized local environment.':
+    'Choose Download reader, then open the saved HTML in an authorized local environment. Select your master TXT there. The download contains no records.':
     'Open TXT loads a consolidated master only for this tab. Reload to restore the original view. Open WMS uses your existing access. Copy link copies the exact WMS address.';
   $('caution').textContent=demo?'Fictional training records. No live WMS links.':'Verify release, applicability and original documents in WMS.';
   $('examples').innerHTML='Try '+chips([demo?'6Z03 rust rib 20':'rust rib 20','nose gear door mismatch','LH truss','"edge ligament"']);
@@ -1765,10 +1765,18 @@ document.addEventListener('keydown',e=>{
 });
 updateSource();
 const archiveEl=$('archive');
-if(hosted&&!demo)loadError('Open this reader as a local HTML file. Only the fictional demo is designed for hosting.');
+if(hosted&&edition==='reader'){
+  $('edition').textContent='Offline reader';
+  $('loadHeading').textContent='Download the offline reader';
+  $('progressText').textContent='Open the saved HTML on an authorized computer, then choose your master TXT. No records are included. File selection is available only in the local copy.';
+  $('meter').hidden=true;$('choose').hidden=false;
+  $('choose').textContent='Download reader';
+  $('choose').onclick=()=>$('save').click();
+}
+else if(hosted&&!demo)loadError('Open this reader as a local HTML file. Only the fictional demo is designed for hosting.');
 else if(archiveEl.textContent.trim()){load(null,archiveEl.textContent.trim(),$('prebuilt').textContent.trim());archiveEl.remove();$('prebuilt').remove()}
 else{
-  $('loadHeading').textContent='Open your master TXT';$('progressText').textContent='Select the consolidated T-6 master to search requests, work instructions and PDF transcripts.';
+  $('loadHeading').textContent='Open your master TXT';$('progressText').textContent='Select the consolidated T-6 master on this computer. The reader indexes the file locally. No file or query is uploaded.';
   $('meter').hidden=true;$('choose').hidden=hosted;
 }
 </script>
