@@ -1,0 +1,1775 @@
+<!doctype html>
+<html lang="en" data-edition="demo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; worker-src blob:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>T-6 Engineering Search</title>
+<script>
+let savedTheme='';
+try { savedTheme=localStorage.getItem('t6.appearance')||'' } catch {}
+document.documentElement.dataset.theme=['light','dark'].includes(savedTheme)?savedTheme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+</script>
+<style>:root{
+ color-scheme:light;
+ --paper:#fdfdfd;--surface:#fff;--ink:#181f2c;--muted:#54627a;--sub:#43526a;--fine:#dce2ed;--soft:#f1f5fb;
+ --accent:#3459c3;--action:#192d57;--on-action:#fff;--hover:#253e78;--good:#067660;--warn:#9b5911;--alert:#ac353d;
+ --tint:#edf2ff;--mist:#e6f6f8;--wave:#7e9ed5;--wave2:#4a8fa6;--glow:rgba(75,93,143,.12);
+ --high:#fff2ba;--highInk:#44360d;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;
+ font:16px/1.5 'Inter','Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ background:var(--paper);color:var(--ink);font-synthesis:none;-webkit-font-smoothing:antialiased;
+}
+:root[data-theme=dark]{color-scheme:dark;--paper:#0d1015;--surface:#151921;--ink:#f1f3f8;--muted:#a7b4c9;--sub:#bcc8da;--fine:#30394b;--soft:#1d2433;
+ --accent:#a5bbff;--action:#b8cdff;--on-action:#0d1c3d;--hover:#d3e0ff;--good:#68d6b5;--warn:#f0bd77;--alert:#ff9794;
+ --tint:#1a2442;--mist:#102d36;--wave:#6993ee;--wave2:#52bacc;--glow:#0003;--high:#514427;--highInk:#ffedb8}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{min-height:100vh;isolation:isolate}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}
+button{background:none;border:0;padding:0}
+button:disabled{opacity:.45;cursor:default}
+a,.link{color:var(--accent);text-decoration:none;font-weight:550}
+a:hover,.link:hover,.copy-label:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+::selection{background:#88b3ff66}
+button svg,.glass,.sort svg{height:1.2em;width:1.2em;flex-shrink:0;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.frame{width:min(100% - 88px,1000px);margin:auto}
+.bar,.brand,nav,.row,.sortline,.eyebrow,.tools,.field,#tabs,#pager,#nearPager,footer,.checks,.checks label,#examples,#toggleFilter,.sort,copy-action,theme-switch,theme-switch button,.copy-icon,.inline-links{display:flex;align-items:center}
+.bar,.sortline,footer{justify-content:space-between}
+header{padding:43px 0 0}
+.bar{gap:16px}
+.lockup{display:flex;align-items:center;gap:17px}
+.trainer{width:100px;height:60px;flex-shrink:0}
+h1{font-size:clamp(1.45rem,2.35vw,1.9rem);line-height:1.2;letter-spacing:.085em;text-transform:uppercase;font-weight:390}
+nav{gap:22px;color:var(--sub);font-size:.89rem;font-weight:470}
+nav a{color:inherit}
+nav button:hover,nav a:hover,.copy-icon:hover,.case-title:hover,#toggleFilter:hover,.sort:hover{color:var(--accent)}
+theme-switch button{position:relative;width:70px;height:35px;padding:0 8px;border-radius:30px;background:var(--soft);border:1px solid var(--fine);align-items:center;justify-content:space-between;isolation:isolate}
+theme-switch svg{width:17px;height:17px}
+.switch-thumb{position:absolute;z-index:-1;width:29px;height:29px;top:2px;left:2px;border-radius:50%;background:var(--surface);box-shadow:0 1px 5px #15253925;transition:transform .22s ease}
+[data-theme=dark] .switch-thumb{transform:translateX(35px);background:#394456}
+theme-switch svg:first-of-type,[data-theme=dark] theme-switch svg:last-of-type{color:var(--ink)}
+theme-switch svg:last-of-type,[data-theme=dark] theme-switch svg:first-of-type{color:var(--muted);opacity:.75}
+.finder{padding:32px 0 27px}
+#loadHeading{margin:16px auto}
+.eyebrow{gap:9px;font-size:.78rem;font-weight:420;letter-spacing:.025em;margin-top:6px;color:var(--muted)}
+.signal,.badge:before{display:inline-block;content:"";border-radius:50%;width:7px;height:7px;background:var(--good)}
+.sensitive{color:var(--warn);padding-left:12px;margin-left:2px;border-left:1px solid var(--fine);letter-spacing:0}
+#searchBox{display:flex;gap:18px;background:var(--surface);border-radius:40px;border:1px solid var(--fine);padding:8px;box-shadow:0 8px 26px var(--glow),0 2px 4px #293b5205;transition:box-shadow .18s,border-color .18s}
+#searchBox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--tint),0 10px 28px var(--glow)}
+.field{gap:15px;flex:1;min-width:0;padding-left:15px}
+.glass{width:23px;height:23px;flex-shrink:0;color:var(--muted)}
+#q{width:100%;outline:0;border:none;padding:10px 0;font-size:1.1rem;letter-spacing:-.015em;line-height:1.5;background:transparent}
+#q::-webkit-search-cancel-button{display:none}
+::placeholder{color:var(--muted);opacity:.92}
+kbd{color:var(--muted);border:1px solid var(--fine);border-radius:6px;padding:1px 8px;font:14px/1.6 var(--mono)}
+#q:focus~kbd{visibility:hidden}
+#clear,.x{font-size:1.5rem;line-height:1;color:var(--muted);height:32px;width:32px;flex-shrink:0}
+#clear:hover,.x:hover{color:var(--accent)}
+.primary{color:var(--on-action);background:var(--action);border-radius:32px;letter-spacing:.005em;padding:12px 30px;font-weight:600;font-size:.98rem}
+.primary:hover{background:var(--hover)}
+#examples{gap:11px 17px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:16px 0 0 6px}
+#examples button{color:var(--sub);font-weight:500}
+#examples button:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+#examples button+button:before{content:'·';display:inline-block;color:var(--muted);padding-right:17px}
+#start{margin-top:15vh;text-align:center;padding:20px 0}
+#start .eyebrow{justify-content:center}
+#start p{margin:10px auto 20px;max-width:560px;color:var(--muted)}
+progress{width:min(360px,100%);height:5px;border:0;border-radius:8px;overflow:hidden;accent-color:var(--accent)}
+progress::-webkit-progress-bar{background:var(--fine)}
+progress::-webkit-progress-value{background:var(--accent);transition:width .4s ease}
+.row,.checks,#tabs,footer,.sortline,.inline-links{gap:9px 15px;flex-wrap:wrap}
+.sortline{padding:12px 0 17px;border-bottom:1px solid var(--fine)}
+#total{scroll-margin-top:22px;font-size:1.03rem;font-weight:650;letter-spacing:-.02em}
+#asOf,.small,.dfoot,footer{color:var(--muted);font-size:.84rem}
+#asOf{border-left:1px solid var(--fine);padding-left:15px}
+.tools{gap:23px;color:var(--sub);font-size:.9rem;font-weight:550}
+#toggleFilter{gap:7px}
+#toggleFilter[aria-expanded=true],#filterCount{color:var(--accent)}
+#filterCount:empty{display:none}
+.sort{position:relative}
+#sort{appearance:none;border:none;background:none;padding:5px 24px 5px 0;color:inherit}
+.sort svg{pointer-events:none;position:absolute;right:0}
+option{color:var(--ink);background:var(--surface)}
+#filters{padding:22px 0;border-bottom:1px solid var(--fine)}
+#fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:19px 25px}
+#fields>label{display:grid;gap:4px;font-size:.81rem;color:var(--muted);font-weight:600}
+#fields select,#seq,#docName,#jump{color:var(--ink);background:transparent;border:none;border-bottom:1px solid var(--fine);border-radius:0;font-weight:450;padding:6px 0;width:100%;font-size:.94rem}
+.checks{margin-top:24px;gap:10px 20px}
+.checks label{gap:7px;font-size:.86rem;color:var(--sub);cursor:pointer}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
+#active,#hints{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--muted);font-size:.86rem;padding-top:14px;overflow-wrap:anywhere}
+#active button{color:var(--accent)}
+#active button:hover{text-decoration:line-through}
+#hints button{margin-left:auto}
+.hit{padding:24px 0 23px;overflow-wrap:anywhere;border-bottom:1px solid var(--fine)}
+.hit .row{gap:6px 14px}
+.id,#recordId{color:var(--accent);font:600 .9rem/1.45 var(--mono);letter-spacing:-.018em}
+.number{display:inline-flex;align-items:center;gap:4px}
+.copy-icon{padding:4px;color:var(--muted);justify-content:center}
+.copy-icon svg{width:16px;height:16px}
+copy-action{display:inline-flex}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:.81rem;font-weight:550;color:var(--muted)}
+.badge:before{background:currentColor;width:6px;height:6px}
+.good{color:var(--good)}
+.warn,.why{color:var(--warn)}
+.alert{color:var(--alert)}
+.date{margin-left:auto;font-size:.84rem;color:var(--muted)}
+h2,h3{line-height:1.32;letter-spacing:-.028em;font-weight:620;overflow-wrap:anywhere}
+h2{font-size:1.43rem}
+h3{font-size:1.09rem;margin:8px 0 5px}
+.hit h3{font-size:1.22rem;margin:7px 0}
+.case-title,#recordTitle{white-space:pre-wrap;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.case-title{letter-spacing:inherit}
+.snip{color:var(--sub);font-size:.96rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.55}
+.snip b{font-size:.82rem;font-weight:600;color:var(--accent);margin-right:9px}
+.byline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:12px}
+.meta{color:var(--muted);font-size:.83rem;display:flex;align-items:center;flex-wrap:wrap;gap:5px 11px}
+.meta span+span:before{content:'·';padding-right:11px}
+.meta .aircraft{font-weight:650;color:var(--ink)}
+.inline-links{font-size:.85rem;font-weight:550;color:var(--muted);gap:5px 16px}
+.copy-label:hover{color:var(--accent)}
+.why{font-size:.85rem;margin-top:8px}
+mark{border-radius:3px;background:var(--high);color:var(--highInk)}
+#pager,#nearPager{justify-content:center;gap:24px;font-size:.91rem;padding:22px 0;flex-wrap:wrap;color:var(--muted)}
+#pager button,#nearPager button,.minor{color:var(--accent);font-weight:550}
+#nearSection{scroll-margin-top:22px}
+.nearHead,.blank{padding:32px 0;border-bottom:1px solid var(--fine)}
+.nearHead p{margin-top:6px}
+#nearTotal{font-size:1rem;color:var(--muted);padding-left:8px}
+footer{padding:24px 0 36px}
+dialog{padding:0;width:min(880px,94vw);color:var(--ink);background:var(--surface);border:none;border-radius:22px;box-shadow:0 30px 90px #070f222e}
+dialog::backdrop{background:rgba(10,18,33,.36);backdrop-filter:blur(5px)}
+body:has(dialog[open]){overflow:hidden}
+#viewer[open]{display:flex;flex-direction:column;max-height:91dvh;height:830px}
+.dhead{padding:22px 30px 0;border-bottom:1px solid var(--fine)}
+.x{margin-left:auto}
+.link,.dhead a{font-size:.89rem}
+#recordTitle{margin:10px 0;max-height:4.1em;overflow:auto}
+#stateLine{color:var(--muted);font-size:.88rem}
+#tabs{gap:4px 22px;margin-top:12px}
+#tabs button{font-size:.91rem;padding:10px 0;color:var(--muted);border-bottom:2px solid transparent}
+#tabs button[aria-pressed=true]{color:var(--accent);font-weight:600;border-color:currentColor}
+#pane{overflow:auto;flex:1;scrollbar-gutter:stable;padding:22px 30px;overflow-wrap:anywhere}
+#pane:focus{outline:none}
+.dfoot{border-top:1px solid var(--fine);padding:13px 30px}
+#manual{max-width:620px;padding:27px 32px}
+#manual h3,#pane h3:not(:first-child){margin-top:22px}
+#manual p{margin:7px 0 14px;color:var(--sub)}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 22px;margin:0 0 18px;border-bottom:1px solid var(--fine);padding-bottom:17px}
+dt{font-size:.8rem;color:var(--muted)}
+dd{margin:3px 0 0;font-size:.95rem;font-weight:550;overflow-wrap:anywhere}
+.txt{white-space:pre-wrap;line-height:1.6;color:var(--sub)}
+.banner{padding:9px 14px;border-left:3px solid currentColor;margin-bottom:16px;font-size:.92rem}
+.muted{color:var(--muted)}
+#docName{margin:3px 0 10px}
+.docbar{font-size:.88rem;margin:8px 0}
+#jump{width:65px;padding-left:7px}
+pre{margin:14px 0;font:.9rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:3}
+pre.verbatim{white-space:pre;overflow-x:auto}
+.matchpage{display:inline-block;margin:0 9px 0 0}
+.related{padding:16px 0;border-bottom:1px solid var(--fine);text-align:left;width:100%;display:grid;gap:6px}
+.related:hover b{color:var(--accent)}
+.case-link{border-bottom:1px solid var(--fine);padding-bottom:14px}
+.case-link .related{border:none;padding-bottom:6px}
+#message{position:fixed;z-index:3;bottom:28px;left:50%;background:var(--ink);color:var(--paper);font-size:.9rem;border-radius:30px;padding:9px 22px;transform:translate(-50%,7px);pointer-events:none;opacity:0;transition:opacity .16s,transform .16s}
+#message.show{opacity:1;transform:translate(-50%,0)}
+@keyframes reveal{from{opacity:0;filter:blur(7px);transform:translateY(7px)}to{opacity:1;filter:blur(0);transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .lockup .trainer,.lockup h1,.lockup .eyebrow,nav,#start,.finder>*:not(.sr-only),.sortline,#filters,dialog[open]{animation:reveal .45s ease-out backwards}
+ .lockup h1{animation-delay:.08s}.lockup .eyebrow,nav{animation-delay:.15s}
+ .finder #searchBox{animation-delay:.09s}
+ .finder #examples{animation-delay:.14s}
+ .sortline{animation-delay:.17s}
+ .hit:nth-child(-n+6){animation:reveal .21s ease-out backwards}
+ .opening .hit:nth-child(-n+6){animation-duration:.45s;animation-delay:.21s}
+ .opening .hit:nth-child(2){animation-delay:.28s}
+ .opening .hit:nth-child(3){animation-delay:.35s}
+ body{transition:color .2s,background .2s}
+}
+@media(max-width:800px){
+ .frame{width:calc(100% - 52px)}header{padding-top:26px}.lockup{gap:10px}.trainer{width:85px;height:51px}h1{font-size:1.18rem;letter-spacing:.06em}
+ .finder{padding:30px 0 25px}
+ #fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #asOf{display:none}
+ .bar{min-height:70px}
+ nav{gap:16px}
+ .hit h3{font-size:1.14rem}
+ 
+ .dhead{padding:14px 18px 0}
+ #pane,#manual{padding:18px}
+ .dfoot{padding:12px 18px}
+ #tabs{gap:0 16px}
+ #tabs button{font-size:.85rem}
+}
+@media(max-width:680px){
+ .frame{width:calc(100% - 36px)}
+ header{padding-top:22px}
+ .bar{display:grid;gap:12px;position:relative}
+ h1{font-size:clamp(.88rem,4vw,1.18rem);letter-spacing:.045em}
+ .trainer{width:78px;height:47px}
+ nav{gap:19px;font-size:.84rem;justify-content:flex-start;white-space:nowrap}
+ theme-switch{margin-left:auto}
+ .finder{padding:16px 0 20px}
+ .eyebrow{font-size:.73rem;gap:7px;letter-spacing:0;margin-top:4px}
+ .sensitive{padding-left:8px}
+ .field{gap:9px;padding-left:8px}
+ .glass{width:19px;height:19px}
+ #q{font-size:1rem;padding:9px 0}
+ #searchBox{padding:5px;gap:5px}
+ kbd{display:none}
+ .primary{font-size:.91rem;padding:9px 18px}
+ #examples{margin:13px 1px 0;gap:7px 12px;font-size:.8rem}
+ #examples button+button:before{padding-right:12px}
+ .sortline{padding:9px 0 11px}
+ #total{font-size:.95rem}
+ .tools{gap:11px;font-size:.85rem}
+ #toggleFilter{gap:5px}
+ #sort{padding-right:18px}
+ .hit{padding:19px 0}
+ .hit .row{gap:6px 9px}
+ .date{font-size:.77rem}
+ .hit h3{font-size:1.08rem}
+ .id{font-size:.85rem}
+ .snip{font-size:.92rem;-webkit-line-clamp:3}
+ .badge,.meta{font-size:.79rem}
+ .byline{gap:11px}
+ .inline-links{gap:7px 17px;font-size:.84rem}
+ .copy-label,.inline-links a{padding:3px 0}
+ #fields{gap:13px 18px}
+ #viewer[open]{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0}
+ #recordTitle{font-size:1.14rem}
+ .dfoot{font-size:.79rem}
+ .dhead .row{gap:5px 12px}
+ #tabs{gap:0 14px}
+ #tabs button{padding:5px 0}
+ dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:465px){
+ .bar{grid-template-columns:1fr}
+ #examples button:last-child{display:none}
+ .lockup{gap:8px}
+ .eyebrow{flex-wrap:wrap}
+ .sensitive{font-size:.7rem}
+}
+@media(max-width:355px){.trainer{width:60px;height:38px}.lockup{gap:6px}h1{font-size:.8rem}.sensitive{border:none;padding:0;margin:0}.tools{gap:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="frame bar">
+<div class="lockup"><svg xmlns="http://www.w3.org/2000/svg" width="92" height="55" viewBox="0 0 720 430" class="trainer" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="T-6 trainer with engineering equations">
+  <title>Trainer profile with lift, stress and equilibrium equations</title>
+  <g stroke-width="3.4" opacity=".33">
+    <path d="M157 355A144 144 0 0 1 158 68M76 109 53 83m-44 137h84M136 51l8 43m-11 273 10-35M630 136H474l161-49M591 136a112 112 0 0 0-4-35"/>
+    <path stroke-dasharray="24 12 4 12" d="M27 234h686M153 74h119m373 61v213"/>
+    <path d="M263 307v73m351-80v80m-351-23h351m-334-7-17 7 17 7m317 0 17-7-17-7"/>
+    <circle cx="60" cy="219" r="4"/>
+  </g>
+  <g stroke="none" fill="currentColor" opacity=".46" font-family="'Segoe Print','Bradley Hand','Cambria Math',Georgia,serif" font-size="32" font-style="italic">
+    <text x="173" y="75" transform="rotate(-4 173 75)">L = ½ ρV² S C<tspan font-size="22" dy="6">L</tspan></text>
+    <text x="417" y="60" transform="rotate(3 417 60)">σ = My/I</text>
+    <text x="85" y="330" transform="rotate(-4 85 330)">Σ M = 0</text>
+    <text x="382" y="337" transform="rotate(-2 382 337)">τ = VQ/It</text>
+    <text x="596" y="124">α</text>
+  </g>
+  <g stroke-width="5.8">
+    <path d="M65 240 84 233l91-16 92-23c41-10 67-32 117-35 60-5 84 2 126 24l42 24 64 5 49 8v27l-12 5c-9 18-91 19-130 24l-45 5c-65 8-103 7-167-1l-185-19q-37-3-61-21Z"/>
+    <path d="M86 232l25-118 39-5 10 3 24 91 89-10m-158 67 14 16 49 6 11-16"/>
+    <path d="M667 222q14 3 28 13-16 12-28 11m8-22q-6-31 1-70c5 26 5 55 3 71m0 19q4 40-1 65-8-28-4-63"/>
+    <path d="M317 182l12 22 206 14 17-11m-133-48 15 50m70-29-9 35"/>
+    <path d="M295 278c46-6 93-28 135-26l41 4 18 24-45 8-91-3-58-7Z"/>
+  </g>
+  <g stroke-width="3.8">
+    <path d="M109 128l53-5m-23-12-4 110m-28-49h24m-33 24h33m-39 34 115 4-93 7-63-1q-11-3 41-10Z"/>
+    <path d="M182 204l2 11m20 21 450 2m-103-29v60m-18-52-2 18m-271-38v37m31-49-9-13 14 11m2 6 4 17 26-2m-7-24 12 20 196 12"/>
+    <path d="M343 200l-5-18 12-3 7 19 12 5m77 4-7-26h13l8 24 11 4m43 1 7-11 15 13m-111-51 16 47"/>
+    <path d="M620 227h22q9 0 10 10h-32q-8-6 0-10Zm28 26-72 8m-10 12-9 6h-13l-3-4M348 273l77-17m25 0 13 27m-120-69 15 1 1 6h-14Zm106 7h15v6h-14Z"/>
+  </g>
+</svg>
+<div><h1>T-6 Engineering Search</h1>
+<div class="eyebrow"><span class="signal"></span><span id="edition">Offline</span></div></div></div>
+<nav><button id="guide">Search help</button><button id="change" hidden>Open TXT</button><a id="save" href="index.html" download="T6_Search_Reader.html" hidden>Save offline</a><theme-switch></theme-switch></nav>
+</div></header>
+<input hidden type="file" id="picker" accept=".txt,text/plain">
+<main class="frame">
+<section id="start">
+<div class="eyebrow"><span class="signal"></span>Local search</div><h2 id="loadHeading">Opening the archive</h2>
+<p id="progressText" role="status">Preparing the local search index…</p>
+<progress id="meter" max="100" value="0"></progress>
+<button id="choose" class="primary" hidden>Choose master TXT</button>
+<noscript>Enable JavaScript in your browser to search the archive.</noscript>
+</section>
+<div id="workspace" hidden>
+<section class="finder">
+<form id="searchBox" role="search">
+<div class="field"><svg viewBox="0 0 24 24" class="glass" aria-hidden="true"><circle cx="10.4" cy="10.4" r="7.4"/><path d="M16 16l5 5"/></svg>
+<input type="search" id="q" aria-label="Search requests" placeholder="Search by REQ, TEI, aircraft, part number or keywords" aria-describedby="tip" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="240">
+<kbd id="shortcut" aria-hidden="true">/</kbd><button type="button" id="clear" aria-label="Clear search" hidden>×</button></div>
+<button class="primary">Search</button></form>
+<div id="tip" class="sr-only">Enter numbers or words in any order. Use quotes for exact phrases. Press slash to return to search.</div>
+<div id="examples"></div>
+</section>
+<section class="results" aria-label="Requests">
+<div class="sortline"><div class="row result-count"><strong id="total" role="status"></strong><span id="asOf"></span></div>
+<div class="row tools">
+<button id="toggleFilter" aria-expanded="false" aria-controls="filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg>Filters<span id="filterCount"></span></button>
+<div class="sort"><select id="sort" aria-label="Sort results"><option value="">Relevance</option><option value="new">Newest</option><option value="old">Oldest</option></select><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></div>
+</div></div>
+<aside id="filters" hidden>
+<div id="fields">
+<label>Search within<select id="scope"><option value="">All searchable text</option><option value="request">Request &amp; references</option><option value="instruction">TEI text &amp; PDFs</option><option value="docs">PDF transcripts only</option></select></label>
+<label>Aircraft SEQ or BuNo<input id="seq" placeholder="Any aircraft" maxlength="32" autocomplete="off"></label>
+<label>Subsystem<select id="sub"><option value="">All subsystems</option></select></label>
+<label>Year submitted<select id="year"><option value="">All years</option></select></label>
+<label>Priority<select id="priority"><option value="">All priorities</option></select></label>
+<label>Request status<select id="state"><option value="">All statuses</option></select></label>
+<label>Coverage<select id="coverage"><option value="">All records</option><option value="detail">Detailed</option><option value="index">Index only</option><option value="draft">Draft TEI</option></select></label>
+<button type="button" id="reset" class="link">Reset filters</button>
+</div>
+<div class="checks"><label><input type="checkbox" id="expand" checked>Smart spelling &amp; variants</label>
+<label><input type="checkbox" id="related" checked>Related results</label>
+<label><input type="checkbox" id="all">Require every term</label>
+<label><input type="checkbox" id="released">Released TEIs with detail</label>
+<label><input type="checkbox" id="wi">Instruction or revision PDF</label></div>
+</aside>
+<div id="active" hidden></div>
+<div id="hints" hidden></div>
+<div id="list"></div>
+<div id="pager"></div>
+<section id="nearSection" aria-labelledby="nearTitle" hidden>
+<div class="nearHead"><h2 id="nearTitle">Related results <span id="nearTotal"></span></h2>
+<p class="small">Partial matches, related terms and connected requests.</p></div>
+<div id="nearList"></div><div id="nearPager"></div>
+</section></section>
+<footer><span id="summary"></span><span id="caution">Check the original document and current release in WMS.</span></footer>
+</div>
+</main>
+<dialog id="viewer" aria-labelledby="recordTitle">
+<div class="dhead"><div class="row"><button id="back" class="link" hidden>← Back</button><strong id="recordId"></strong><button id="copy" class="link">Copy ID</button><button id="copyTitle" class="link">Copy title</button><button id="copyLink" class="link" hidden>Copy link</button><a id="wms" target="_blank" rel="noreferrer noopener" hidden>Open WMS ↗</a><button id="close" class="x" aria-label="Close record">×</button></div>
+<h2 id="recordTitle"></h2><div class="row" id="stateLine"></div>
+<div id="tabs" role="group" aria-label="Record sections"></div></div>
+<div id="pane" tabindex="0"></div>
+<div class="dfoot" id="foot"></div>
+</dialog>
+<dialog id="manual" aria-labelledby="manualTitle">
+<div class="row"><h2 id="manualTitle">Search help</h2><button class="x" id="dismiss" aria-label="Close help">×</button></div>
+<p id="editionHelp"></p>
+<h3>Start with any clue</h3>
+<p>Enter a request number with or without leading zeros, a TEI, work order, SEQ, BuNo or P/N. You can also paste a WMS request link. Press <b>/</b> to return to the search box.</p>
+<h3>Mix numbers and words</h3>
+<p>Try <b>rust 20 rib</b> or <b>door mismatch nose gear</b>. Quotes keep a phrase together. The search recognizes common abbreviations and spelling errors, and can match rust with corrosion. Related results explain missing terms or similar wording.</p>
+<h3>Narrow the list</h3>
+<p>Filters let you limit results to an aircraft or search only transcripts. Require every term hides partial matches. Switch off smart spelling for literal keywords. Select a title to read the full record. Use the copy symbol beside the ID to copy just that number.</p>
+<h3>Check the source</h3>
+<p>Similar records are leads. Check TEI release separately from REQ approval. Verify current applicability, original figures and measurements in WMS. Index-only requests may lack details. PDF text can contain transcription errors.</p>
+<p>Searches run in this tab. Only your light or dark preference is saved.</p>
+</dialog>
+<div id="message" role="status" aria-live="polite"></div>
+<script type="text/plain" id="workerSource">/* Browser and worker compatible. Byte offsets refer to the selected Blob, never
+   UTF-16 code units. Decode only complete requests so a split UTF-8 sequence
+   cannot change the offsets used to reopen an attachment. */
+const masterReader = (() => {
+  const chunkSize = 2 * 1024 * 1024;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const endPrefix = encoder.encode('END REQUEST | ');
+  const beginPrefix = encoder.encode('BEGIN REQUEST | ');
+
+  function check(condition, reason) {
+    if (!condition) throw new Error(reason);
+  }
+
+  function decode(bytes) {
+    try {
+      return decoder.decode(bytes).replace(/\r\n/g, '\n');
+    } catch {
+      throw new Error('This file is not UTF-8 text. Select the consolidated master TXT.');
+    }
+  }
+
+  // A blank field must not consume the next line.
+  function line(source, key) {
+    const p = source.indexOf('\n' + key);
+    if (p === -1) return '';
+    const start = p + key.length + 1;
+    const end = source.indexOf('\n', start);
+    return source.slice(start, end === -1 ? undefined : end).trim();
+  }
+
+  function isoDate(value) {
+    const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})\b/.exec(value);
+    return match ? match[3] + '-' + match[1].padStart(2, '0') + '-' + match[2].padStart(2, '0') : '';
+  }
+
+  function header(text) {
+    const count = key => {
+      const v = line(text, key);
+      return /^[0-9][0-9,]*$/.test(v) ? Number(v.replace(/,/g, '')) : null;
+    };
+    const ids = Array.from(text.matchAll(/^INDEX \| (REQ-\d{8}) \| /gm), match => match[1]);
+    const snapshot = line(text, 'Source snapshot');
+    const pdf = count('Incorporated PDF transcripts');
+    const pages = count('Transcribed pages');
+    check(text.includes('T-6 ENGINEERING HISTORICAL REFERENCE') && /^\d{4}-\d{2}-\d{2}$/.test(snapshot),
+      'Select the consolidated T-6 engineering master TXT with the original header.');
+    check(ids.length && ids.length === count('Unique requests') && new Set(ids).size === ids.length &&
+      pdf !== null && pages !== null, 'The request index or the export totals are incomplete.');
+    return { ids, snapshot, consolidated: line(text, 'Consolidation'), pdf, pages,
+      detail: count('Original detailed requests'), other: count('Non-PDF attachment listings') };
+  }
+
+  function attachment(chunk, id, num, pdf) {
+    const marker = chunk.slice(0, chunk.indexOf('\n'));
+    const m = /^(REQ-\d{8}) \| (\d+) OF (\d+)$/.exec(marker);
+    const err = 'Incomplete attachment ' + num + ' for ' + id + '. Select the original master TXT.';
+    const begin = '\nBEGIN TRANSCRIPT\n';
+    const p = chunk.indexOf(begin);
+    const q = chunk.indexOf('\nEND TRANSCRIPT\n', p + begin.length);
+    check(m && m[1] === id && +m[2] === num && +m[3] === pdf && p > 0 && q > p &&
+      chunk.indexOf('\nEND ATTACHMENT | ' + marker + '\n', q) > q, err);
+    const attrs = chunk.slice(0, p);
+    const text = chunk.slice(p + begin.length, q);
+    const bytes = line(attrs, 'TRANSCRIPT BYTES:');
+    const pages = Number(line('\n' + text.slice(0, 2048), 'TOTAL PAGES:'));
+    const type = parseInt(line(attrs, 'DOCUMENT TYPE (FILING GROUP):'), 10);
+    const name = line(attrs, 'ORIGINAL PDF:');
+    check(name && Number.isInteger(type) && type > 0 && Number.isInteger(pages) && pages > 0 &&
+      (!bytes || encoder.encode(text).length === Number(bytes)), err);
+    return { name, type, pages, text, review: line(attrs, 'TRANSCRIPTION REVIEW:'),
+      prior: line(attrs, 'PRIOR EXTRACTION SOURCE:') };
+  }
+
+  function parse(raw, id, start, end) {
+    const err = 'Missing or malformed request ' + id + '. Select the complete master TXT.';
+    check(raw.startsWith('BEGIN REQUEST | ' + id + '\n') && raw.endsWith('\nEND REQUEST | ' + id) &&
+      !raw.includes('\nBEGIN REQUEST | '), err);
+    const [wms, ...chunks] = raw.split('\nBEGIN ATTACHMENT | ');
+    const s = wms.indexOf('\nSEARCH RESULT\n');
+    check(s > 0 && wms.includes('\nATTACHMENT DIRECTORY\n'), err);
+    const head = wms.slice(0, s);
+    const h = key => line(head, key + ':');
+    const f = key => line(wms, key + ':\t');
+    const coverage = h('RECORD COVERAGE');
+    const detail = coverage.startsWith('Original master');
+    const pdf = Number(h('PDF TRANSCRIPTS'));
+    const other = detail ? Number(h('NON-PDF LISTINGS')) : null;
+    check(h('REQ NUMBER') === id && h('TITLE') && h('REQUEST STATUS') &&
+      (detail || coverage.startsWith('Search index only')) &&
+      detail === wms.includes('\nREQUEST AND RESPONSE\n') &&
+      /^\d+$/.test(h('PDF TRANSCRIPTS')) && pdf === chunks.length &&
+      (detail ? /^\d+$/.test(h('NON-PDF LISTINGS')) : pdf === 0), err);
+
+    const links = Array.from(wms.matchAll(/^([A-Za-z -]+)\t(REQ-\d{8})\t/gm),
+      m => ({ type: m[1], id: m[2] }));
+    // Never navigate to a destination supplied by an untrusted text file.
+    const expected = 'https://wms.navair.navy.mil/psm/home/psrr/index.xhtml?id=' + Number(id.slice(4));
+    const meta = {
+      id, tei: h('TEI NUMBER'), title: h('TITLE'), seq: h('AIRCRAFT SEQ'), buno: h('BUNO'),
+      pn: h('PART NUMBER (P/N)'), serial: h('PART SERIAL NUMBER'), part: h('PART NOMENCLATURE'),
+      wo: h('WORK ORDER / LINK / MRP / WON'), date: isoDate(h('DATE SUBMITTED')),
+      priority: h('PRIORITY'), status: h('REQUEST STATUS'), disp: h('DISPOSITION STATUS (SEARCH)'),
+      dispDetail: f('Disposition Status'),
+      teiStatus: h('TEI STATUS (WMS INSTRUCTION HEADING)') || h('TEI STATUS (EXPLICIT WMS DISPOSITION)'),
+      approved: isoDate(f('Date Approved')), requestApproved: isoDate(h('REQUEST APPROVAL DATE')),
+      sub: f('Subsystem'), zone: f('ZONE'), mal: f('MAL') || line(wms, 'MAL    '),
+      follow: f('Follow Up Required'), repeat: f('Repeat TEI'), detail,
+      url: h('WMS URL') === expected ? expected : '', pdf, other, links, start, end
+    };
+    const problem = line(wms.slice(s), 'Statement of Problem    ') || f('Statement of Problem');
+    const inst = '\nTEI Detailed Instructions:\n';
+    const p = wms.indexOf(inst);
+    const q = wms.indexOf('\nFollow Up Required:', p + inst.length);
+    check(problem && (p < 0 || q > p), err);
+    const instructions = p < 0 ? '' : wms.slice(p + inst.length, q).trim();
+    const extras = [h('MODEL / PLATFORM, SYSTEM OR TMS'), h('SERIES / ATE'), f('Next Higher Assembly (NHA)'),
+      f('WUC'), f('NWA Type'), f('CAGE'), f('RCN'), line(wms, 'RCN    '),
+      line(wms, 'REQUEST AND DOCUMENT REFERENCES | VERBATIM IDENTIFIERS\n')];
+    const body = { problem, refs: f('Applicable References'), instructions,
+      extra: [...new Set(extras.filter(x => x && !/^(?:N\/?A|None)$/i.test(x)))].join('\n') };
+    const documents = chunks.map((chunk, i) => attachment(chunk, id, i + 1, pdf));
+    // Detach small strings from the large request backing store in V8. A caller
+    // retaining the metadata for search need not retain the original 100 MB.
+    const compact = JSON.parse(JSON.stringify({ meta, body }));
+    return { ...compact, documents, raw };
+  }
+
+  function matches(bytes, offset, prefix) {
+    for (let k = 0; k < prefix.length; k++) if (bytes[offset + k] !== prefix[k]) return false;
+    return true;
+  }
+
+  async function read(file, onRecord, onProgress) {
+    check(file && file.size > 0 && typeof file.slice === 'function', 'Choose a nonempty master TXT.');
+    let info, count = 0, pages = 0, pdf = 0, detail = 0, other = 0;
+    let carry = new Uint8Array(0);
+    for (let offset = 0; offset < file.size; offset += chunkSize) {
+      const chunk = new Uint8Array(await file.slice(offset, offset + chunkSize).arrayBuffer());
+      const base = offset - carry.length;
+      const buf = new Uint8Array(carry.length + chunk.length);
+      buf.set(carry);
+      buf.set(chunk, carry.length);
+      let pos = 0, consumed = 0, begin = -1;
+      // Keep a partial request, including its opening line, for the next pass.
+      while (pos < buf.length) {
+        const lf = buf.indexOf(10, pos);
+        if (lf < 0) break;
+        if (buf[pos] === 66 && matches(buf, pos, beginPrefix)) {
+          check(begin === -1, 'A request is missing its closing line.');
+          if (!info) info = header(decode(buf.subarray(0, pos)));
+          begin = pos;
+        } else if (buf[pos] === 69 && matches(buf, pos, endPrefix)) {
+          check(begin >= 0 && count < info.ids.length, 'Unexpected request boundary in the master TXT.');
+          const end = lf - (buf[lf - 1] === 13 ? 1 : 0);
+          const item = parse(decode(buf.subarray(begin, end)), info.ids[count], base + begin, base + end);
+          count++;
+          pdf += item.meta.pdf;
+          detail += Number(item.meta.detail);
+          other += item.meta.other || 0;
+          for (const doc of item.documents) pages += doc.pages;
+          onRecord(item.meta, item.body, item.documents);
+          consumed = lf + 1;
+          begin = -1;
+        }
+        pos = lf + 1;
+      }
+      if (!info && offset === 0 && !decode(buf.subarray(0, Math.min(buf.length, 128))).includes('T-6 ENGINEERING'))
+        throw new Error('Choose the consolidated T-6 engineering master TXT.');
+      carry = buf.slice(consumed);
+      check(carry.length < 32 * 1024 * 1024, 'No complete request found within 32 MB. Check the master TXT format.');
+      if (onProgress) onProgress(Math.min(99, Math.floor((offset + chunk.length) * 100 / file.size)));
+    }
+    check(info && count === info.ids.length && pdf === info.pdf && pages === info.pages &&
+      (info.detail === null || detail === info.detail) && (info.other === null || other === info.other) &&
+      /\nEND OF T-6 ENGINEERING HISTORICAL REFERENCE(?:\n=+)?\s*$/.test(decode(carry)),
+      'Incomplete master TXT. The footer, request count or attachment totals do not match the export.');
+    if (onProgress) onProgress(100);
+    return { snapshot: info.snapshot, consolidated: info.consolidated, count, pages };
+  }
+
+  async function reopen(file, meta) {
+    const raw = decode(await file.slice(meta.start, meta.end).arrayBuffer());
+    const { body, documents } = parse(raw, meta.id, meta.start, meta.end);
+    return { body, documents, raw };
+  }
+  return { read, reopen };
+})();
+
+async function readMaster(file, onRecord, onProgress) {
+  return masterReader.read(file, onRecord, onProgress);
+}
+
+async function reread(file, meta) {
+  return masterReader.reopen(file, meta);
+}
+
+// Search vocabulary only. A match does not establish part identity or applicability.
+// Group members are spelling variants, abbreviations, or close inflections.
+// Keep a phrase intact, especially when its components are short or ambiguous.
+const TERM_GROUPS = [
+  // Location and orientation
+  ['forward','fwd'],
+  ['aft','rear'],
+  ['left hand','left','lh','l/h','lhs','left side'],
+  ['right hand','right','rh','r/h','rhs','right side'],
+  ['upper','upr'],
+  ['lower','lwr'],
+  ['inboard','inbd','i/b'],
+  ['outboard','outbd','otbd','o/b'],
+  ['vertical','vert'],
+  ['horizontal','horiz','horz'],
+  ['center','centre','cntr'],
+  ['leading edge','l/e','le'],
+  ['trailing edge','t/e','te'],
+  ['fuselage station','fs'],
+  ['water line','waterline','wl'],
+  ['outer wing station','ows','outboard wing station'],
+  ['inner wing station','iws','inboard wing station'],
+  ['auxiliary','aux'],
+
+  // Structures, hardware and assemblies
+  ['aircraft','acft','a/c'],
+  ['assembly','assemblies','assy','assys','ass y'],
+  ['fuselage','fuslage','fuselages'],
+  ['cockpit','ckpt','cockpits'],
+  ['wing','wings'],
+  ['rib','ribs'],
+  ['spar','spars'],
+  ['cap','caps'],
+  ['skin','skins'],
+  ['web','webs'],
+  ['flange','flanges'],
+  ['doubler','doublers'],
+  ['frame','frames'],
+  ['stringer','stringers'],
+  ['longeron','longerons'],
+  ['bulkhead','bulkheads'],
+  ['angle','angles'],
+  ['strap','straps'],
+  ['panel','panels'],
+  ['stabilizer','stabilizers','stab','stabiliser','stabilzer'],
+  ['vertical stabilizer','vertical stab','vert stab','v stab','vstab','vert stabilizer'],
+  ['horizontal stabilizer','horizontal stab','horiz stab','horz stab','h stab','hstab'],
+  ['aileron','ailerons'],
+  ['elevator','elevators','elev'],
+  ['flap','flaps'],
+  ['cowling','cowl','cowlings','cowls'],
+  ['fairing','fairings'],
+  ['separator','separators','seperator','seperators'],
+  ['inlet','inlets'],
+  ['duct','ducts'],
+  ['hinge','hinges'],
+  ['door','doors'],
+  ['latch','latches','latching','latched'],
+  ['bellcrank','bell crank','bellcranks','bell cranks'],
+  ['bracket','brackets','brkt','brkts','braket'],
+  ['fitting','fittings','ftg','ftgs'],
+  ['attach','attaches','attaching'],
+  ['shim','shims','shimming'],
+  ['bushing','bushings'],
+  ['spacer','spacers'],
+  ['fastener','fasteners','fastner','fastners'],
+  ['bolt','bolts'],
+  ['rivet','rivets','riveted','riveting'],
+  ['hi lok','hilok','hi loks','hiloks'],
+  ['screw','screws'],
+  ['nutplate','nutplates','nut plate','nut plates'],
+  ['collar','collars'],
+  ['clamp','clamps'],
+  ['stud','studs'],
+  ['pin','pins'],
+  ['bore','bores'],
+  ['hole','holes'],
+  ['borehole','bore hole','boreholes','bore holes'],
+  ['countersink','countersinks','countersunk','countersinking','counter sink','counter sunk','csk','csks'],
+  ['cutout','cutouts','cut out','cut outs'],
+  ['fiberglass','fibreglass','fiber glass','f/g'],
+
+  // Systems
+  ['nose landing gear','nlg','nose gear','nosegear'],
+  ['main landing gear','mlg','main gear'],
+  ['strut','struts'],
+  ['brace','braces'],
+  ['hydraulic','hydraulics','hyd'],
+  ['actuator','actuators'],
+  ['propeller','propellers','prop'],
+  ['angle of attack','aoa'],
+  ['environmental control system','ecs'],
+  ['power control lever','pcl'],
+  ['seat survival kit','seat survival kits','ssk'],
+  ['onboard oxygen generating system','on board oxygen generating system','obogs'],
+
+  // Findings and measurements
+  ['rust','rusty','rusted','rusting'],
+  ['corrosion','corroded','corroding','corr'],
+  ['pit','pits','pitting','pitted'],
+  ['exfoliation','exfoliated'],
+  ['crack','cracks','cracked','cracking'],
+  ['fracture','fractured','fractures'],
+  ['gouge','gouges','gouged','gouging'],
+  ['scratch','scratches','scratched','scratching'],
+  ['dent','dents','dented','denting'],
+  ['score','scored','scoring'],
+  ['chafe','chafed','chafing','chaffed','chaffing'],
+  ['wear','worn','wearing'],
+  ['damage','damaged','damages'],
+  ['bent','bending','bend'],
+  ['buckled','buckling','buckle'],
+  ['distort','distortion','distorted'],
+  ['oil can','oil canning','oil canned','oilcanning','oilcan'],
+  ['delamination','delaminated','delam','delaminating'],
+  ['disbond','disbonded','disbonding'],
+  ['oversize','oversized','over size','over sized','oversizing','o/s','ovs','os'],
+  ['undersize','undersized','under size','under sized'],
+  ['out of round','out of roundness','oor'],
+  ['out of tolerance','oot','outside tolerance'],
+  ['elongation','elongated','elongating'],
+  ['misdrilled','mis drilled','misdrill','mis drill'],
+  ['double drilled','double drill','double drilling'],
+  ['gap','gaps','gapping'],
+  ['mismatch','mismatches','mismatched','mis match','mis matches'],
+  ['misalignment','misaligned','mis aligned','mis alignment'],
+  ['interference','interfere','interfering','interferes'],
+  ['binding','bind','binds'],
+  ['preload','pre load','preloaded'],
+  ['tearout','tear out','tear outs','tearouts'],
+  ['ligament','ligaments'],
+  ['edge distance','e/d','edge distances'],
+  ['diameter','diameters','dia'],
+  ['thickness','thicknesses','thk'],
+  ['tolerance','tolerances'],
+  ['measurement','measurements','measured','measure','measuring'],
+  ['dimension','dimensions','dimensional'],
+  ['photo','photos','photograph','photographs','picture','pictures','pics'],
+  ['leak','leaks','leakage','leaking'],
+
+  // Processes, inspection and documentation
+  ['blend','blends','blended','blending'],
+  ['ream','reamed','reaming','reams'],
+  ['drill','drilled','drilling'],
+  ['cold work','cold working','cold worked','coldwork','coldworking','coldworked'],
+  ['treat for corrosion','tfc'],
+  ['conversion coat','conversion coating','chemical conversion coating','chemical conversion coat'],
+  ['plastic media blasting','plastic media blast','pmb'],
+  ['fabricate','fabrication','fabricated','fabricating'],
+  ['manufacture','manufacturing','manufactured'],
+  ['replace','replacement','replaced','replacing','replacements'],
+  ['remove','removed','removal','removing','rmv'],
+  ['install','installation','installed','installing'],
+  ['reinstall','reinstallation','reinstalled','re install','re installation','re installed'],
+  ['repair','repairs','repaired','repairing'],
+  ['inspect','inspected','inspection','inspections','inspecting','insp'],
+  ['nondestructive inspection','non destructive inspection','ndi'],
+  ['nondestructive testing','non destructive testing','ndt'],
+  ['bolt hole eddy current','bolthole eddy current','bhec'],
+  ['eddy current','eddycurrent'],
+  ['fluorescent penetrant inspection','fluorescent penetrant','fpi'],
+  ['ultrasonic','ultrasonics','ultrasonic testing','ut'],
+  ['functional check flight','fcf'],
+  ['aircraft condition inspection','aircraft conditional inspection','aci'],
+  ['work order','work orders','wo','w/o'],
+  ['discrepant work order','discrepant work orders','dwo'],
+  ['operation','operations','opn','opns'],
+  ['follow on','follow up','followon','followup','f/o'],
+  ['revision','revisions','rev','revised'],
+  ['supersedes','supersede','superseded','superseding','supercedes'],
+  ['cancel','canceled','cancelled','cancels','cancellation'],
+  ['as is','asis'],
+  ['drawing','drawings','dwg','dwgs'],
+  ['blueprint','blueprints','b/p','bp'],
+  ['structural repair manual','srm'],
+  ['illustrated parts catalog','illustrated parts catalogue','ipc'],
+  ['next higher assembly','nha'],
+  ['part number','part numbers','p/n','pn'],
+  ['serial number','serial numbers','s/n','sn'],
+  ['bureau number','buno','bu no'],
+  ['work unit code','wuc'],
+  ['temporary engineering instructions','temporary engineering instruction','tei'],
+  ['request for engineering instructions','rei'],
+  ['production support request','psr']
+];
+
+// Suggestions and weak retrieval hints only. These are not synonyms.
+const RELATED = {
+  truss: ['engine mount attach bracket','bathtub fitting','barrel nut'],
+  mount: ['truss bracket','isolator'],
+  bathtub: ['truss bracket','engine mount attach bracket'],
+  spigot: ['attach fitting','aft fuselage'],
+  bracket: ['fitting','truss'],
+  fitting: ['bracket','spigot'],
+  elevator: ['horizontal stabilizer','hinge'],
+  rudder: ['vertical stabilizer','hinge'],
+  cowling: ['fairing','separator','inlet lip','latch'],
+  separator: ['lower aft cowling','intake','duct'],
+  gap: ['mismatch','fitment','alignment'],
+  mismatch: ['gap','fitment','binding','preload'],
+  fitment: ['mismatch','gap','interference'],
+  binding: ['latch','preload','interference'],
+  corrosion: ['pitting','exfoliation','blend','tfc'],
+  pitting: ['corrosion','blend'],
+  exfoliation: ['corrosion','material loss'],
+  blend: ['remaining thickness','material loss','corrosion'],
+  thickness: ['ut','material loss','blend'],
+  thinning: ['material loss','remaining thickness','blend'],
+  crack: ['fracture','crack indication','eddy current'],
+  fracture: ['crack','broken'],
+  gouge: ['score','scratch','material loss'],
+  scratch: ['gouge','scoring'],
+  chafe: ['wear','rubbing','abrasion'],
+  dent: ['oil canning','deformation','fill and fair'],
+  delamination: ['disbond','composite'],
+  oversize: ['out of round','elongated','ream','bushing'],
+  elongation: ['out of round','oversize'],
+  oval: ['out of round','elongated'],
+  ligament: ['edge distance','pitch','tearout'],
+  tearout: ['edge ligament','pitch ligament'],
+  pitch: ['hole spacing','pitch ligament'],
+  bushing: ['bore','ream','cold work'],
+  ream: ['step ream','oversize','hole quality'],
+  fastener: ['hi lok','rivet','bolt','screw'],
+  rivet: ['fastener','bucktail','blind rivet'],
+  tooling: ['mandrel','puller','nose cap'],
+  ndi: ['bhec','ut','fpi','ndt'],
+  ultrasonic: ['thickness','mapping','grid'],
+  ndt: ['ndi','eddy current','ultrasonic'],
+  bhec: ['eddy current','ndi','crack indication'],
+  fpi: ['penetrant','ndi'],
+  ut: ['thickness','mapping','grid'],
+  fabrication: ['manufacture','local manufacture'],
+  manufacture: ['fabrication','make locally'],
+  alternate: ['substitute','substitution','alternative'],
+  substitution: ['alternate','substitute'],
+  approval: ['disposition','acceptable as is'],
+  revision: ['supersedes','amendment','follow on'],
+  stop: ['stop work','cease work','do not proceed'],
+  hold: ['stop work','do not proceed','follow on'],
+  rework: ['repair','replacement']
+};
+
+// Optional plain-language recall. Weaken these matches relative to literal hits.
+// Never use this table for quoted text, part identity, dimensions or applicability.
+const LOOSE_TERMS = {
+  // Surface condition and material loss
+  rust: ['corrosion','corroded','oxidation','pitting'],
+  rusty: ['corrosion','corroded','pitting','oxidation'],
+  rusted: ['corroded','corrosion','pitting'],
+  rusting: ['corrosion','corroded','oxidation'],
+  oxidation: ['corrosion','corroded','rust'],
+  oxidized: ['corroded','corrosion','oxidation'],
+  corrosion: ['corroded','pitting','rust','oxidation','exfoliation'],
+  pitted: ['pitting','corrosion','pits','material loss'],
+  flaking: ['exfoliation','corrosion','peeling','delamination'],
+  peeling: ['delamination','disbond','exfoliation','paint adhesion'],
+  bubbling: ['blistering','corrosion','disbond','delamination'],
+  blister: ['blistering','blisters','delamination','disbond'],
+  eaten: ['corrosion','material loss','pitting'],
+  thin: ['remaining thickness','material loss','thickness','ut'],
+  'too thin': ['remaining thickness','below minimum thickness','material loss','ut'],
+  'metal loss': ['material loss','remaining thickness','corrosion','blend'],
+  'ground down': ['blended','material removal','material loss','remaining thickness'],
+  'sanded down': ['blended','sanding','material removal','remaining thickness'],
+  rubbed: ['chafed','chafing','wear','abrasion'],
+  rubbing: ['chafing','chafed','interference','wear'],
+  scuffed: ['scuff','scratches','chafing','abrasion'],
+  scraped: ['gouge','scratch','scoring','chafing'],
+  nicked: ['nick','gouge','notch','chipped'],
+  ding: ['dent','nick','gouge','impact damage'],
+  dinged: ['dented','dent','nick','gouge'],
+  dented: ['dent','deformation','oil canning','distortion'],
+  warped: ['distorted','distortion','deformation','buckling'],
+  wrinkled: ['buckling','wrinkles','distortion','deformation'],
+  crushed: ['collapsed','deformation','dent','core damage'],
+  'hairline crack': ['crack','cracking','crack indication','fracture'],
+  split: ['cracked','crack','fracture','tear'],
+  snapped: ['broken','fractured','sheared'],
+  broken: ['fracture','cracked','sheared','failed'],
+  'broken off': ['sheared','fractured','missing','broken'],
+  punctured: ['puncture','perforation','hole','penetration'],
+  'coming apart': ['separation','delamination','disbond','loose'],
+
+  // Hole geometry, installation and fit
+  'too big': ['oversize','oversized','out of tolerance','exceeds tolerance'],
+  'too large': ['oversized','oversize','out of tolerance'],
+  'big hole': ['oversized hole','oversize hole','ovs hole','elongated hole'],
+  enlarged: ['oversized','oversize','elongated','reamed'],
+  'too small': ['undersize','undersized','out of tolerance'],
+  egged: ['out of round','elongated','oversized','oval'],
+  'egged out': ['out of round','elongated','oversized','oval'],
+  oval: ['out of round','elongated','elongation'],
+  'wallowed out': ['elongated','out of round','oversized','worn'],
+  'wallered out': ['elongated','out of round','oversize','worn'],
+  'stretched hole': ['elongated hole','elongated holes','out of round'],
+  'figure eight': ['double drilled','misdrilled','elongated','overlapping holes'],
+  'off center': ['misdrilled','misalignment','offset','eccentric'],
+  'drilled wrong': ['misdrilled','mislocated','double drilled','incorrectly drilled'],
+  'too close': ['edge distance','pitch ligament','edge ligament','hole spacing'],
+  'close to edge': ['edge distance','edge ligament','edge tearout','tear out'],
+  'short edge': ['edge distance','edge ligament','reduced edge distance'],
+  spacing: ['pitch','pitch ligament','edge distance','hole to hole'],
+  'long hole': ['elongated hole','elongation','out of round'],
+  'sloppy fit': ['loose fit','excessive clearance','free play','wear'],
+  play: ['free play','freeplay','excessive clearance','loose'],
+  wobbly: ['loose','free play','excessive clearance','wear'],
+  'does not fit': ['fitment','interference','mismatch','misalignment'],
+  'doesnt fit': ['fitment','interference','mismatch','misalignment'],
+  'won t fit': ['fitment','interference','mismatch','misalignment'],
+  'wont fit': ['fitment','interference','mismatch','misalignment'],
+  'not flush': ['mismatch','protruding','flushness','gap'],
+  'sticking out': ['protruding','mismatch','proud','flushness'],
+  'line up': ['alignment','misaligned','misalignment','mismatch'],
+  'won t close': ['binding','interference','latch','fitment'],
+  jammed: ['binding','seized','interference','stuck'],
+  crooked: ['misalignment','misaligned','bent','distorted'],
+
+  // Shop names, requests and dispositions
+  bathtub: ['truss bracket','truss fitting','engine mount attach bracket'],
+  truss: ['truss bolt','engine mount attach bracket','bathtub fitting'],
+  'nose wheel': ['nose landing gear','nlg','nosewheel'],
+  'main gear': ['main landing gear','mlg'],
+  'tail fin': ['vertical stabilizer','vertical stab','vert stab'],
+  'engine cover': ['cowling','cowl','engine cowling'],
+  'engine hood': ['cowling','cowl','engine cowling'],
+  'blind rivet': ['blind fastener','cherrymax','blind rivets'],
+  'lock bolt': ['lockbolt','hi lok','collar'],
+  'paint removal': ['stripping','paint stripping','depaint','pmb'],
+  'dye check': ['penetrant inspection','fpi','liquid penetrant'],
+  'ultrasound': ['ut','ultrasonic','thickness measurements'],
+  'eddy current': ['bhec','bolt hole eddy current','eddy current inspection'],
+  'bless off': ['acceptable as is','accept as is','approved as is','no further repair'],
+  'use as is': ['acceptable as is','accept as is','no further repair','without further repair'],
+  'leave alone': ['acceptable as is','no further repair','no further action'],
+  'swap out': ['replacement','replace','remove and replace'],
+  'make locally': ['local manufacture','fabrication','fabricate','manufacture'],
+  'out of stock': ['unavailable','supply shortage','lead time','procurement'],
+  'stop point': ['stop work','do not proceed','follow on req','contact engineering'],
+  'follow up': ['follow on req','follow on','follow up req','subsequent request']
+};
+
+// Fielded retrieval and a small local TF-IDF model. Runs entirely in the worker.
+'use strict';
+function fold(text) {
+  return String(text || '').toLowerCase().replace(/[\u2010-\u2015\u2212]/g,'-')
+    .replace(/\b(req|tei)[ -]?(\d{5,8})\b/g,(_,kind,n)=>kind+n.padStart(8,'0'))
+    .replace(/\b([lr])\s*\/\s*h\b/g,'$1h')
+    .replace(/\b([lr])\s*[- ]\s*hand\b/g,'$1h')
+    .replace(/\b133[\s-]+(\d{4,7})[\s-]+(\d{1,5})\b/g,'133$1$2')
+    .replace(/\b(6[a-z])-([0-9]{2})\b/g,'$1$2')
+    .replace(/\b(p|s)\s*\/\s*n\b/g,'$1n')
+    .replace(/[^a-z0-9]+/g,' ').trim();
+}
+const pad = s=>' '+fold(s)+' ';
+const wordsToIgnore = new Set(('a about after all an and any are as at be been both by can could did do does during for from get had has have how i if in into is it its me of on or our please request requests req reqs tei teis show find tell that the their there these this those to us was we were what when where which who will with would you your think maybe remember looking look something stuff related similar around trying search like help need had having know had wanted want case cases get sorta kinda about some thing one problems issue involves involving give any last old they them those regarding believe think previously possible somthing nothng uh um about anything looking remember found theres that had it what kinda idk else happened dealing a an t6 pn sn part number aircraft t6 t6a t6b').split(' '));
+const vectorExclude=new Set(('iaw reqs applicable per instructions engineering engineer attachment see attached problem disposition tms t6 wingman information repair work requested requesting following above below found photos please request provided following pictures training trainer trainers t6a t6b being na wms requirement required using need new jax p n').split(' '));
+const families = new Map(), concepts=new Map(), extraTerms=new Map();
+for (const values of TERM_GROUPS) {
+  const group=Array.from(new Set(values.map(fold).filter(Boolean)));
+  for (const name of group) {
+    if(!families.has(name)) families.set(name,group);
+    if(!name.includes(' ')&&!concepts.has(name))concepts.set(name,group[0]);
+  }
+}
+const loose = new Map();
+for(const [k,arr] of Object.entries(typeof LOOSE_TERMS==='undefined'?{}:LOOSE_TERMS)){
+  const key=fold(k);loose.set(key,arr.map(fold));
+}
+for (const [key,values] of Object.entries(RELATED)) extraTerms.set(fold(key),values.map(fold));
+// Optimal string alignment (including adjacent transpositions). Never correct identifiers.
+function distance(a,b,max) {
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let prev=Array.from({length:b.length+1},(_,i)=>i),prev2;
+  for(let i=1;i<=a.length;i++){
+    const v=[i];let min=i;
+    for(let j=1;j<=b.length;j++){
+      v[j]=Math.min(prev[j]+1,v[j-1]+1,prev[j-1]+Number(a[i-1]!==b[j-1]));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v[j]=Math.min(v[j],prev2[j-2]+1);
+      min=Math.min(min,v[j]);
+    }
+    if(min>max)return max+1;
+    prev2=prev;prev=v;
+  }
+  return prev[b.length];
+}
+// Recognize high-value multiword terms even when the words arrive out of order.
+// Keep ambiguous short abbreviations and phrases with stop words together.
+const compoundNames=[...new Set([...families.keys(),...loose.keys()])]
+  .filter(k=>k.includes(' ')).map(k=>k.split(' ')).sort((a,b)=>b.length-a.length);
+function groupWords(words,expand) {
+  const used=new Set(), out=[];
+  const add=(idx,value)=>{idx.forEach(i=>used.add(i));out.push({pos:Math.min(...idx),...value})};
+  const loc=/^(?:ribs?|frames?|stations?|holes?|stringers?)$/;
+  const num=/^\d{1,3}[a-z]?$/;
+  function pair(i,j){
+    const base=words[i],pos=words[j],term=base+' '+pos;
+    const options=[...new Set((expand?families.get(base)||[base]:[base]).flatMap(t=>[t+' '+pos,t+pos]))];
+    add([i,j],{term,options:[term,...options.filter(s=>s!==term)],strict:true})
+  }
+  for(let i=0;i<words.length-1;i++)if(words[i]==='133'&&/^\d{4,7}$/.test(words[i+1]))add([i,i+1],{term:'133 '+words[i+1]});
+  const names='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
+  if(words.some(w=>loc.test(w))&&!words.some(w=>num.test(w))){
+    const i=words.findIndex(w=>names.includes(w));
+    if(i>=0)words[i]=String(names.indexOf(words[i]));
+  }
+  const locations=words.flatMap((w,i)=>loc.test(w)?[i]:[]);
+  const positions=words.flatMap((w,i)=>num.test(w)?[i]:[]);
+  if(locations.length===1&&positions.length===1)pair(locations[0],positions[0]);
+  else for(const i of locations) if(num.test(words[i+1])&&!used.has(i+1))pair(i,i+1);
+  if(expand)for(const tokens of compoundNames){
+    if(tokens.length>words.length)continue;
+    const term=tokens.join(' ');
+    const anyOrder=tokens.every(w=>w.length>1&&!wordsToIgnore.has(w))||
+      /^(?:left hand|right hand|left side|right side|[hv] stab|angle of attack)$/.test(term);
+    let ids=[];
+    if(anyOrder){
+      for(const token of tokens){
+        const j=words.findIndex((w,i)=>w===token&&!used.has(i)&&!ids.includes(i));
+        if(j<0)break;
+        ids.push(j);
+      }
+    }else{
+      const start=words.findIndex((_,i)=>tokens.every((t,k)=>!used.has(i+k)&&words[i+k]===t));
+      if(start>=0)ids=tokens.map((_,k)=>start+k);
+    }
+    if(ids.length===tokens.length)add(ids,{term});
+  }
+  words.forEach((term,i)=>{if(!used.has(i))add([i],{term})});
+  return out.sort((a,b)=>a.pos-b.pos);
+}
+function parseQuery(input,expand=true,correct=x=>x) {
+  const corrections=[],groups=[],related=new Set(),originals=[];
+  const clean=input.trim().replace(/[“”]/g,'"').replace(/\bT-6([AB]?)\b/gi,'t6$1')
+    .replace(/https:\/\/wms\.navair\.navy\.mil\/psm\/home\/psrr\/index\.xhtml\?id=(\d{1,8})\b(?:[&#][^\s"]*)?/gi,' req$1 ')
+    .replace(/\b(req|tei)\s*[-:#]?\s*0*(\d{5,8})\b/gi,'$1$2')
+    .replace(/\b6[ -]*([a-z])[ -]*(\d{1,2})\b/gi,(_,c,n)=>'6'+c+n.padStart(2,'0'))
+    .replace(/\b(ribs?|frames?|stations?|holes?|stringers?)(\d{1,3}[a-z]?)\b/gi,'$1 $2')
+    .replace(/\b(?:bu\s*no|wo|w\/o|work order|seq|sequence|serial)\s*[:#-]?\s*(?=\d)/gi,' ');
+  for(const part of clean.matchAll(/"([^"]*)"|([^"]+)/g)){
+    const quoted=part[1]!==undefined,name=fold(quoted?part[1]:part[2]);
+    if(!name)continue;
+    const words=name.split(' '),variants=new Map();
+    if(quoted){groups.push({term:name,options:[name],strict:true,quoted:true});originals.push(name);continue}
+    if(expand)words.forEach((w,j)=>{
+      const fix=correct(w);
+      if(fix!==w){corrections.push([w,fix]);variants.set(fix,w);words[j]=fix}
+    });
+    for(const group of groupWords(words,expand)){
+      const {term}=group;
+      if(group.strict){groups.push(group);originals.push(term);continue}
+      if((wordsToIgnore.has(term)||['serial number','part number','bureau number','sequence','seq','buno'].includes(term))&&
+         (words.length>1||input.includes('"')))continue;
+      const options=expand&&families.has(term)?[term,...families.get(term).filter(x=>x!==term)]:[term];
+      if(variants.has(term)&&!options.includes(variants.get(term)))options.push(variants.get(term));
+      if(/^\d{5,8}$/.test(term))options.push('req'+term.padStart(8,'0'),'tei'+term.padStart(8,'0'));
+      const broad=new Map();
+      if(expand)for(const alias of options){
+        for(const w of loose.get(alias)||[]){
+          const close=/^(?:rust|rusted|rusty|rusting|corrosion|corroded|corr|corroding)$/.test(alias)&&
+            /^(?:rust|rusted|rusty|rusting|corrosion|corroded|corr|corroding)$/.test(w);
+          if(!options.includes(w)){related.add(w);broad.set(w,Math.max(broad.get(w)||0,close ? .88 : .73))}
+          for(const tw of families.get(w)||[])if(!options.includes(tw))broad.set(tw,Math.max(broad.get(tw)||0,close ? .88 : .68));
+        }
+        for(const rel of extraTerms.get(alias)||[])if(!options.includes(rel)){
+          related.add(rel);if(!broad.has(rel))broad.set(rel,.37);
+        }
+      }
+      if(!groups.some(g=>g.options.includes(term))){groups.push({term,options,strict:false,broad});originals.push(term)}
+    }
+  }
+  if(!groups.length&&fold(clean))groups.push({term:fold(clean),options:[fold(clean)],strict:true});
+  return {groups,phrase:originals.join(' '),corrections,related:[...related].filter(x=>!groups.some(g=>g.options.includes(x))).slice(0,8)};
+}
+function vectorize(m,b) {
+  const v=new Map();
+  for(const [s,w] of [[m.title,3],[m.part,3],[m.pn,5],[b.problem,1]]) {
+    for(const k of fold(s).split(' ')) {
+      if(k.length<2||wordsToIgnore.has(k)||vectorExclude.has(k)||/^(?:tei|req)\d+$/.test(k)||/^(?:\d+|6[a-z]\d{2})$/.test(k)&&!k.startsWith('133'))continue;
+      const key=concepts.get(k)||k;
+      v.set(key,Math.min(10,(v.get(key)||0)+w));
+    }
+  }
+  return v;
+}
+function shellRecord(m) {
+  return {id:m.id,url:m.url,tei:m.tei,title:m.title,seq:m.seq,buno:m.buno,pn:m.pn,date:m.date,status:m.status,sub:m.sub,
+    disp:m.disp,teiStatus:m.teiStatus,detail:m.detail,pdf:m.pdf,wi:m.wi};
+}
+function newIndex(){
+  const rows=[], byId=new Map(), dfs=new Map(), sets={years:new Set(),subs:new Set(),priorities:new Set(),states:new Set()};
+  let snapshot;
+  const postings=new Map(), vocabulary=new Map(), spellCache=new Map();
+  const typoMap=new Map(Object.entries({
+    corrision:'corrosion',corosion:'corrosion',corossion:'corrosion',corrossion:'corrosion',corroson:'corrosion',coroison:'corrosion',corrsion:'corrosion',corrotion:'corrosion',corrosin:'corrosion',corrosian:'corrosion',
+    rsut:'rust',ruts:'rust',rustt:'rust',rutss:'rust',trus:'truss',cowlng:'cowling',gapp:'gap',mismtach:'mismatch'
+  }));
+  function correct(w) {
+    if(typoMap.has(w))return typoMap.get(w);
+    if(['mast','door','nose','main','hand','gear','side','landing','tab','twenty','seven','five','four','three','eight','nine','eleven','zero'].includes(w))return w;
+    if((postings.has(w)&&postings.get(w).length>10)||!/^[a-z]{4,22}$/.test(w)||wordsToIgnore.has(w)||families.has(w)||loose.has(w)||extraTerms.has(w)||vectorExclude.has(w)||dfs.get(w)>=3)return w;
+    if(spellCache.has(w))return spellCache.get(w);
+    const limit=w.length<7?1:w.length<12?2:3;
+    let best=w, bestScore=-1;
+    for(let l=w.length-limit;l<=w.length+limit;l++)for(const candidate of vocabulary.get(l)||[]){
+      if(w.length===4&&candidate[0]!==w[0])continue;
+      const d=distance(w,candidate,limit);if(d>limit)continue;
+      const score=(limit+1-d)*10+(families.has(candidate)||loose.has(candidate)?2:0)+Math.log10(1+(dfs.get(candidate)||0));
+      if(score>bestScore){best=candidate;bestScore=score}
+    }
+    spellCache.set(w,best);return best;
+  }
+  function add(m,b,docs) {
+    m.wi=docs.some(x=>x.type===2||x.type===3);
+    m.review=docs.some(x=>x.review&&!/^Automated checks passed/i.test(x.review));
+    if(m.date)sets.years.add(m.date.slice(0,4)); if(m.sub)sets.subs.add(m.sub);
+    if(m.priority)sets.priorities.add(m.priority);if(m.status)sets.states.add(m.status);
+    const v=vectorize(m,b);
+    for(const term of v.keys())dfs.set(term,(dfs.get(term)||0)+1);
+    const fields=[pad(m.id+' '+m.tei),pad([m.pn,m.seq,m.buno,m.wo,m.serial].join(' ')),
+      pad(m.title+'   '+m.part),pad(b.problem),pad(b.instructions),pad(b.refs+' '+m.mal+' '+m.zone+' '+b.extra+' '+m.links.map(x=>x.id).join(' ')),
+      docs.map(a=>pad(a.name+' '+a.text)).join('  ')];
+    for(let f=0;f<fields.length;f++){
+      for(const term of new Set(fields[f].split(' '))){
+        if(!term)continue;
+        let list=postings.get(term);
+        if(!list)postings.set(term,list=[]);
+        list.push(rows.length*8+f);
+      }
+    }
+    const item={m,fields,v};
+    rows.push(item);byId.set(m.id,item);
+  }
+  function exportIndex(info){
+    // The vectors are serialized before normalization so both load paths share the same math.
+    return {format:1,info,rows:rows.map(r=>[r.m,r.fields,Array.from(r.v)]),postings:Array.from(postings)};
+  }
+  function importIndex(cache,fileSize){
+    if(cache.format!==1||cache.rows.length!==cache.info.count)throw Error('Bundled index mismatch. Open the original master TXT.');
+    for(const [m,fields,vector] of cache.rows){
+      if(!/^REQ-\d{8}$/.test(m.id)||m.end>fileSize||m.start<0||m.start>=m.end||byId.has(m.id))throw Error('Invalid record in search index.');
+      if(m.url!=='https://wms.navair.navy.mil/psm/home/psrr/index.xhtml?id='+Number(m.id.slice(4)))m.url='';
+      const v=new Map(vector),r={m,fields,v};
+      rows.push(r);byId.set(m.id,r);
+      if(m.date)sets.years.add(m.date.slice(0,4));if(m.sub)sets.subs.add(m.sub);
+      if(m.priority)sets.priorities.add(m.priority);if(m.status)sets.states.add(m.status);
+      for(const term of v.keys())dfs.set(term,(dfs.get(term)||0)+1);
+    }
+    for(const [k,ids] of cache.postings)postings.set(k,ids);
+    return finish(cache.info);
+  }
+  function finish(info) {
+    snapshot=info;
+    for(const word of new Set([...families.keys(),...loose.keys(),...extraTerms.keys(),...Array.from(dfs.keys()).filter(k=>dfs.get(k)>=5)])){
+      if(!/^[a-z]{3,24}$/.test(word)||wordsToIgnore.has(word)||vectorExclude.has(word))continue;
+      if(!vocabulary.has(word.length))vocabulary.set(word.length,[]);
+      vocabulary.get(word.length).push(word)
+    }
+    for(const {v} of rows) {
+      let norm=0;
+      for(const [k,w] of v) {
+        const df=dfs.get(k);
+        if(df===1||df>rows.length*.56){v.delete(k);continue}
+        const weight=Math.log(1+w)*Math.log((rows.length+1)/(df+.5));
+        norm+=weight*weight;v.set(k,weight)
+      }
+      if(norm)for(const [k,w] of v)v.set(k,w/Math.sqrt(norm));
+    }
+    return {...snapshot,...Object.fromEntries(Object.entries(sets).map(([k,s])=>[k,Array.from(s).sort()])),
+      released:rows.filter(r=>r.m.teiStatus==='TEI Released').length, detailed:rows.filter(r=>r.m.detail).length,
+      pdf:rows.reduce((n,r)=>n+r.m.pdf,0),wi:rows.filter(r=>r.m.wi).length};
+  }
+  function neighbors(id){
+    const row=byId.get(id);if(!row)return {links:[],similar:[]};
+    const exclude=new Set([id,...row.m.links.map(l=>l.id)]);
+    const links=row.m.links.map(l=>({type:l.type,record:byId.has(l.id)?shellRecord(byId.get(l.id).m):{id:l.id,missing:true}}));
+    const scores=[];
+    for(const r of rows){
+      if(exclude.has(r.m.id))continue;
+      let score=0;const common=[];
+      for(const [k,v] of row.v){
+        const prod=v*(r.v.get(k)||0);
+        if(prod){score+=prod;common.push([k,prod])}
+      }
+      if(score>.08 && common.length>=2)scores.push({score,record:shellRecord(r.m),terms:common.sort((a,b)=>b[1]-a[1]).slice(0,4).map(k=>k[0])});
+    }
+    scores.sort((a,b)=>b.score-a.score);
+    return {links,similar:scores.slice(0,7)};
+  }
+  function search(q,f={}) {
+    const smart=f.expand!==false,showRelated=smart&&f.related!==false;
+    const query=parseQuery(q,smart,correct);
+    const {groups}=query;
+    if(groups.length>50)throw Error('Use up to 50 search terms at once.');
+    if(q.trim()&&!groups.length)throw Error('Enter a word, phrase or identifier.');
+    const allowed=new Set(f.scope==='docs'?[6]:f.scope==='request'?[0,1,2,3,5]:f.scope==='instruction'?[4,6]:[0,1,2,3,4,5,6]);
+    const weights=[1200,114,59,26,20,13,9];
+    const selected=groups.map(g=>{
+      const choices=[...g.options.map((s,i)=>[s,i===0||/^\d+$/.test(g.term)?1:.92]),...(showRelated?[...(g.broad||[])].slice(0,28):[])];
+      const high=new Float32Array(rows.length), chosen=new Int16Array(rows.length), origin=new Uint8Array(rows.length);
+      const required=g.strict||/\d/.test(g.term)||g.options.includes('lh')||g.options.includes('rh');
+      const idf=1+Math.log((rows.length+1)/(1+(dfs.get(concepts.get(g.term)||g.term)||1)))*.12;
+      if(!g.strict&&/^133 \d{4,7}$/.test(g.term)){
+        const stem=g.term.replace(' ','');
+        for(const term of postings.keys())if(term.startsWith(stem)&&term.length>stem.length&&term.length<=stem.length+5)choices.push([term,.94]);
+      }
+      choices.forEach(([word,w],i)=>{
+        const parts=word.split(' ');
+        let list=postings.get(parts[0])||[];
+        for(const x of parts.slice(1)){
+          const t=postings.get(x)||[];
+          if(t.length<list.length)list=t;
+        }
+        const needle=' '+word+' ';
+        for(const p of list){
+          const n=p>>3,j=p&7;
+          if(!allowed.has(j)||(parts.length>1&&!rows[n].fields[j].includes(needle)))continue;
+          const score=(weights[j]+(w>=.85?16:w>=.7?8:0))*w*idf;
+          // An exact or close term in a transcript beats a loose association in a title.
+          if(high[n]){
+            const wasClose=choices[chosen[n]][1]>=.85;
+            if((wasClose&&w<.85)||(wasClose===(w>=.85)&&score<=high[n]))continue;
+          }
+          high[n]=score;chosen[n]=i;origin[n]=j;
+        }
+      });
+      return {g,required,high,chosen,origin,choices};
+    });
+    const hits=[],related=[],freq=new Map(),sequence=fold(f.seq).replace(/^6 ?([a-z]) ?(\d{1,2})$/,(_,c,d)=>'6'+c+d.padStart(2,'0'));
+    const relax=showRelated&&!f.all&&groups.length>=2;
+    const minWords=Math.max(1,Math.ceil(groups.length*.5));
+    function passes(m){
+      return !(f.sub&&m.sub!==f.sub||f.year&&!m.date.startsWith(f.year)||f.priority&&m.priority!==f.priority||
+        f.state&&m.status!==f.state||f.released&&m.teiStatus!=='TEI Released'||f.wi&&!m.wi||
+        f.coverage==='index'&&m.detail||f.coverage==='detail'&&!m.detail||f.coverage==='draft'&&m.teiStatus!=='DRAFT'||
+        sequence&&!pad(m.seq+' '+m.buno).includes(' '+sequence+' '));
+    }
+    rowLoop:for(let n=0;n<rows.length;n++){
+      const row=rows[n],{m}=row;
+      if(!passes(m))continue;
+      let score=0,docOnly=false,relWeight=0,weak=false,reference='',aircraftRef=false;
+      const used=[],where=[],via=[],missing=[],matchCount=[0,0,0,0,0,0,0];
+      for(const {g,required,high,chosen,origin,choices} of selected){
+        if(!high[n]){
+          if(required||!relax)continue rowLoop;
+          missing.push(g.term);continue
+        }
+        const [word,w]=choices[chosen[n]],j=origin[n];
+        if(!f.scope||f.scope==='request'){
+          if(/^6[a-z]\d{2}$/.test(g.term)&&!pad(m.seq).includes(' '+g.term+' '))aircraftRef=true;
+          if(/^(?:req|tei)\d{8}$/.test(word)&&word.slice(3)!==m.id.slice(4))reference='Mentions '+word.slice(0,3).toUpperCase()+'-'+word.slice(3);
+        }
+        used.push(word);where.push(j);matchCount[j]++;
+        if(w<.9)via.push(word);
+        if(w<.85)weak=true;
+        if(j===6)docOnly=true;
+        score+=high[n];relWeight+=w;
+      }
+      if((groups.length&&used.length<minWords)||(aircraftRef&&missing.length))continue;
+      const near=!!(weak||missing.length||reference||aircraftRef);
+      if((weak||missing.length)&&(!showRelated||f.all))continue;
+      if(groups.length){
+        score+=Math.max(...matchCount)**1.6*3+relWeight*56;
+        if(groups.length>1)score*=.28+.72*(relWeight/groups.length)**1.4;
+        if(m.teiStatus==='TEI Released')score+=1.2;
+        if(m.detail)score+=1;
+        if(m.status==='Cancelled')score-=2;
+      }
+      if(!near)for(const word of used)if(!groups.some(g=>g.term===word))freq.set(word,(freq.get(word)||0)+1);
+      const item={row,score,used,where,docOnly,via,partial:missing.length,missing,reason:reference||(aircraftRef?'Aircraft mentioned in text only':'')};
+      (near&&showRelated&&!f.all?related:hits).push(item);
+    }
+    const order=(a,b)=>(f.sort==='new'?b.row.m.date.localeCompare(a.row.m.date):f.sort==='old'?(a.row.m.date||'9').localeCompare(b.row.m.date||'9'):b.score-a.score)||b.row.m.id.localeCompare(a.row.m.id);
+    hits.sort(order);
+    // A single request ID can lead to both explicit WMS links and local similarity.
+    if(showRelated&&!f.all&&groups.length===1&&!groups[0].quoted&&(!f.scope||f.scope==='request')){
+      const key=groups[0].term.match(/^(?:req|tei)?(\d{5,8})$/);
+      const owner=key&&byId.get('REQ-'+key[1].padStart(8,'0'));
+      if(!owner&&/^\d{3,5}$/.test(groups[0].term)){
+        const suffix=groups[0].term,seen=new Set([...hits,...related].map(h=>h.row.m.id));
+        for(const row of rows)if(row.m.id.endsWith(suffix)&&!seen.has(row.m.id)&&passes(row.m)){
+          related.push({row,score:600,used:[],where:[],via:[],partial:0,missing:[],reason:'REQ number ends in '+suffix});
+        }
+      }
+      if(owner&&hits.some(h=>h.row===owner)){
+        const existing=new Map([...related,...hits].map(h=>[h.row.m.id,h]));
+        const addRelated=(r,reason,score,used=[])=>{
+          if(!r||r.missing||!passes(r))return;
+          const prev=existing.get(r.id);
+          if(prev){if(score>=5000&&related.includes(prev)){prev.score=score;prev.reason=reason}return}
+          const item={row:byId.get(r.id),score,used,where:[],via:[],partial:0,missing:[],reason};
+          related.push(item);existing.set(r.id,item)
+        };
+        const {links,similar}=neighbors(owner.m.id);
+        for(const x of links)addRelated(x.record,'WMS · '+owner.m.id+' '+x.type+' '+x.record.id,5000);
+        for(const x of similar)addRelated(x.record,'Shared terms · '+x.terms.join(', '),x.score*50,x.terms);
+      }
+    }
+    related.sort((a,b)=>a.partial-b.partial||order(a,b));
+    const alternatives=Array.from(freq).sort((a,b)=>b[1]-a[1]).map(t=>t[0]).slice(0,9);
+    return {hits,related,query,alternatives,fullCount:hits.length};
+  }
+  return {add,finish,search,neighbors,byId,exportIndex,importIndex};
+}
+
+// Generate literal highlighting patterns, with limited identifier and separator normalization.
+function occurrences(terms) {
+  const sep='[\\s|.,:;_()/#+–—-]+';
+  const unique=Array.from(new Set(terms)).filter(x=>/^[a-z0-9 ]{1,180}$/.test(x)).sort((a,b)=>b.length-a.length);
+  if(!unique.length)return null;
+  return new RegExp('\\b(?:'+unique.map(t=>t.split(' ').map(k=>{
+    if(/^(?:req|tei)\d{8}$/.test(k))return k.slice(0,3)+'[\\s-]*0*'+k.slice(3).replace(/^0+/,'');
+    if(/^133\d{5,12}$/.test(k))return '133[ -]*'+k.slice(3).split('').join('[ -]?');
+    if(k==='rh'||k==='lh')return k[0]+'(?:[ /-]*h|[ -]hand)';
+    if(/^\d+$/.test(k)&&k.length>4)return k.split('').join('-?');
+    return k
+  }).join(sep)).join('|')+')\\b','ig');
+}
+function compactExcerpt(text,words,limit=245){
+  const re=occurrences(words);
+  let at=0,hit;
+  if(re){
+    let count=0, best=-1;
+    while((hit=re.exec(text))&&count++<350){
+      const start=Math.max(0,hit.index-65);
+      const range=text.slice(start,start+limit);
+      const score=new Set((range.match(reClone(re))||[]).map(s=>s.toLowerCase())).size;
+      if(score>best){best=score;at=hit.index;if(score>=words.length)break}
+    }
+  }
+  let start=Math.max(0,at-70);
+  if(start>0){const step=text.slice(start,start+22).search(/\s/);if(step>=0)start+=step+1}
+  const s=text.slice(start,start+limit+70).replace(/\s*\|\s*/g,' ').replace(/[=+_-]{4,}/g,' ').replace(/\s+/g,' ').trim();
+  return (start?'…':'')+s.slice(0,limit)+(s.length>limit||text.length>start+limit+70?'…':'')
+}
+function reClone(r){return new RegExp(r.source,r.flags)}
+
+let file, db, last=null;
+const send=(kind,data)=>postMessage({kind,...data});
+function unpack(encoded) {
+  const chunks=[];
+  for(let k=0;k<encoded.length;k+=262144){
+    const bin=atob(encoded.slice(k,k+262144)), bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bytes.length;i++)bytes[i]=bin.charCodeAt(i);
+    chunks.push(bytes);
+  }
+  const zipped=new Blob(chunks);
+  return new Response(zipped.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+}
+function excerpt(m,b,docs,hit) {
+  const {used,where}=hit;
+  const byField=field=>used.filter((_,i)=>where[i]===field);
+  if(hit.docOnly) {
+    const wanted=byField(6);
+    let best={score:-1};
+    for(const [index,doc] of docs.entries()){
+      const pages=doc.text.split(/(?=^={5,}\s*PAGE\s+\d+\s+OF\s+\d+)/m);
+      for(const pageText of pages){
+        const val=pad(pageText), matched=wanted.filter(t=>val.includes(' '+t+' '));
+        const stepPage=/^\s*\|?\s*\d+(?:\.\d+)*\.\s+[A-Za-z]/m.test(pageText);
+        const score=matched.length*10+used.filter(t=>val.includes(' '+t+' ')).length+(doc.type===2||doc.type===3?1:0)+(stepPage ? .75 : 0);
+        if(matched.length&&score>best.score){
+          const page=Number(pageText.match(/^={5,}\s*PAGE\s+(\d+)/)?.[1]||1);
+          best={score,index,page,matched,pageText};
+        }
+      }
+    }
+    if(best.score>-1)return {label:'PDF transcript · p. '+best.page,tab:'docs',doc:best.index,page:best.page,focusTerms:best.matched,text:compactExcerpt(best.pageText,best.matched)};
+    const index=docs.findIndex(a=>wanted.some(t=>pad(a.name).includes(' '+t+' ')));
+    if(index>=0)return {label:'Attachment name',tab:'docs',doc:index,text:docs[index].name};
+  }
+  if(where.includes(4))return {label:'TEI instructions',tab:'engineering',text:compactExcerpt(b.instructions,byField(4))};
+  if(where.includes(5))return {label:'References & record fields',tab:'source',text:compactExcerpt([b.refs,m.mal,m.zone,b.extra,m.links.map(l=>l.id).join(' ')].join(' '),byField(5))};
+  return {label:'Problem',tab:'request',text:compactExcerpt(b.problem||m.part||m.title,used)};
+}
+async function page(offset,seq,nearOffset=0,scrollTo=''){
+  const context=last;
+  const readHit=async hit=>{
+    const m=hit.row.m;
+    const {body,documents}=await reread(file,m);
+    return {...shellRecord(m),...excerpt(m,body,documents,hit),used:hit.used,missing:hit.missing,reason:hit.reason,via:hit.via}
+  };
+  // Keep browsing related records inexpensive, even for a very broad query.
+  const resultPage=async (group,start,count)=>{
+    const slot=group+'Page';
+    if(context[slot]?.start===start)return context[slot].items;
+    const items=await Promise.all(context[group].slice(start,start+count).map(readHit));
+    context[slot]={start,items};
+    return items;
+  };
+  const [items,nearItems]=await Promise.all([resultPage('hits',offset,20),resultPage('related',nearOffset,8)]);
+  if(context===last)send('hits',{seq,offset,items,total:context.hits.length,nearOffset,nearItems,nearTotal:context.related.length,
+    scrollTo,alternatives:context.alternatives,corrections:context.query.corrections});
+}
+self.onmessage=async({data:e})=>{
+  try{
+    if(e.kind==='load'){
+      send('progress',{percent:1});
+      if(e.encoded&&typeof DecompressionStream==='undefined')throw Error('This browser cannot decompress the bundled archive. Open the original master TXT with Choose file, or use a current version of Edge, Chrome or Safari.');
+      db=newIndex();last=null;
+      file=e.file||await unpack(e.encoded);e.encoded='';
+      if(e.cache&&!e.file){
+        send('progress',{percent:45});
+        const cacheFile=await unpack(e.cache);e.cache='';
+        send('progress',{percent:75});
+        const payload=JSON.parse(await cacheFile.text());
+        if(payload.size!==file.size)throw Error('The archive and its index differ. Choose the master TXT.');
+        send('ready',{info:db.importIndex(payload,file.size)});return;
+      }
+      let marker=-1;
+      const info=await readMaster(file,db.add,n=>{const step=5+Math.floor(n*.91);if(step>marker){marker=step;send('progress',{percent:step})}});
+      send('ready',{info:db.finish(info)});
+    }else if(e.kind==='search'){
+      last=db.search(e.q,e.filters);
+      await page(0,e.seq);
+    }else if(e.kind==='page')await page(e.offset,e.seq,e.nearOffset,e.scrollTo);
+    else if(e.kind==='open'){
+      const row=db.byId.get(e.id);
+      if(!row)throw Error('This request is outside the snapshot.');
+      const source=await reread(file,row.m);
+      send('record',{seq:e.seq,m:row.m,...source,...db.neighbors(e.id)});
+    }
+  }catch(err){send('error',{seq:e.seq,stage:e.kind,message:err.message||String(err)})}
+};
+</script>
+<script type="text/plain" id="prebuilt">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</script>
+<script type="text/plain" id="archive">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</script>
+<script>// Native custom elements keep the UI independent of external packages.
+const icon=(body)=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+body+'</svg>';
+const copyGlyph=icon('<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/>');
+const doneGlyph=icon('<path d="m4 12 5 5L20 6"/>');
+const darkGlyph=icon('<path d="M20.9 13.5A9 9 0 0 1 10.5 3.1a9 9 0 1 0 10.4 10.4z"/>');
+const lightGlyph=icon('<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/>');
+customElements.define('theme-switch',class extends HTMLElement{
+  connectedCallback(){
+    const b=document.createElement('button'),root=document.documentElement;
+    b.innerHTML='<span class="switch-thumb"></span>'+lightGlyph+darkGlyph;
+    const render=()=>{
+      const dark=root.dataset.theme==='dark';
+      b.setAttribute('role','switch');b.setAttribute('aria-checked',String(dark));
+      b.title=dark?'Light mode':'Dark mode';
+      b.setAttribute('aria-label','Dark mode')
+    };
+    b.onclick=()=>{
+      root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+      try{localStorage.setItem('t6.appearance',root.dataset.theme)}catch{}
+      render();
+    };
+    this.replaceChildren(b);render()
+  }
+});
+async function copyText(b,value,label){
+  if(!value)return;
+  try{await navigator.clipboard.writeText(value)}
+  catch{window.prompt('Copy '+label+' with Ctrl+C',value);return}
+  if(!b.isConnected)return;
+  if(!b.dataset.restore)b.dataset.restore=b.innerHTML;
+  b.innerHTML=b.classList.contains('copy-icon')?doneGlyph:'Copied';
+  clearTimeout(b.restoreTimer);
+  b.restoreTimer=setTimeout(()=>{b.innerHTML=b.dataset.restore;delete b.dataset.restore},1450);
+  const note=document.getElementById('message');
+  note.textContent=label+' copied';note.classList.add('show');
+  clearTimeout(note.hideTimer);note.hideTimer=setTimeout(()=>note.classList.remove('show'),1500);
+}
+customElements.define('copy-action',class extends HTMLElement{
+  connectedCallback(){
+    const b=document.createElement('button'),kind=this.getAttribute('kind')||'ID';
+    const iconOnly=kind==='ID';
+    b.className=iconOnly?'copy-icon':'copy-label';
+    b.title='Copy '+kind;
+    b.setAttribute('aria-label',b.title+' for '+this.getAttribute('record'));
+    b.innerHTML=iconOnly?copyGlyph:'Copy '+kind;
+    b.onclick=()=>copyText(b,this.getAttribute('value'),kind);
+    this.replaceChildren(b)
+  }
+});
+
+// Generate literal highlighting patterns, with limited identifier and separator normalization.
+function occurrences(terms) {
+  const sep='[\\s|.,:;_()/#+–—-]+';
+  const unique=Array.from(new Set(terms)).filter(x=>/^[a-z0-9 ]{1,180}$/.test(x)).sort((a,b)=>b.length-a.length);
+  if(!unique.length)return null;
+  return new RegExp('\\b(?:'+unique.map(t=>t.split(' ').map(k=>{
+    if(/^(?:req|tei)\d{8}$/.test(k))return k.slice(0,3)+'[\\s-]*0*'+k.slice(3).replace(/^0+/,'');
+    if(/^133\d{5,12}$/.test(k))return '133[ -]*'+k.slice(3).split('').join('[ -]?');
+    if(k==='rh'||k==='lh')return k[0]+'(?:[ /-]*h|[ -]hand)';
+    if(/^\d+$/.test(k)&&k.length>4)return k.split('').join('-?');
+    return k
+  }).join(sep)).join('|')+')\\b','ig');
+}
+function compactExcerpt(text,words,limit=245){
+  const re=occurrences(words);
+  let at=0,hit;
+  if(re){
+    let count=0, best=-1;
+    while((hit=re.exec(text))&&count++<350){
+      const start=Math.max(0,hit.index-65);
+      const range=text.slice(start,start+limit);
+      const score=new Set((range.match(reClone(re))||[]).map(s=>s.toLowerCase())).size;
+      if(score>best){best=score;at=hit.index;if(score>=words.length)break}
+    }
+  }
+  let start=Math.max(0,at-70);
+  if(start>0){const step=text.slice(start,start+22).search(/\s/);if(step>=0)start+=step+1}
+  const s=text.slice(start,start+limit+70).replace(/\s*\|\s*/g,' ').replace(/[=+_-]{4,}/g,' ').replace(/\s+/g,' ').trim();
+  return (start?'…':'')+s.slice(0,limit)+(s.length>limit||text.length>start+limit+70?'…':'')
+}
+function reClone(r){return new RegExp(r.source,r.flags)}
+
+'use strict';
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function marked(x,terms){
+  const s=String(x||''),re=occurrences(terms||[]);if(!re)return esc(s);
+  let n=0,out='',m,i=0;
+  while((m=re.exec(s))&&i++<900){out+=esc(s.slice(n,m.index))+'<mark>'+esc(m[0])+'</mark>';n=re.lastIndex}
+  return out+esc(s.slice(n))
+}
+function dateLabel(d){
+  return d?new Date(d+'T00:00:00').toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'}):'';
+}
+function badge(s,cls=''){return '<span class="badge '+cls+'">'+esc(s)+'</span>'}
+function status(m){
+  if(!m.detail)return badge('Index only')+badge(m.disp||m.status);
+  if(m.status==='Cancelled')return badge('Cancelled','alert')+(m.teiStatus==='DRAFT'?badge('Draft TEI','warn'):'');
+  if(m.teiStatus==='TEI Released')return badge('TEI released','good');
+  if(m.teiStatus==='DRAFT')return badge('Draft TEI','warn')+badge(m.disp);
+  return badge(m.disp||m.status);
+}
+const has=x=>x&&!/^(n\/?a|none|[-—])$/i.test(x);
+let worker,info,searchNo=0,viewNo=0,results,record,route,stack=[],timer,ready=false;
+const hosted=location.protocol==='https:'||location.protocol==='http:';
+const edition=document.documentElement.dataset.edition;
+let demo=edition==='demo';
+$('save').hidden=!hosted||!demo;
+$('change').hidden=hosted;
+$('change').title='Use another master file in this tab';
+$('edition').textContent=demo?'Demo · Fictional records':'Offline';
+function updateSource(){
+  $('edition').textContent=demo?'Demo · Fictional records':'Offline search';
+  $('editionHelp').textContent=hosted?
+    'This preview uses fictional records only. Save offline to use the standalone reader. Only open real files in an authorized local environment.':
+    'Open TXT loads a consolidated master only for this tab. Reload to restore the original view. Open WMS uses your existing access. Copy link copies the exact WMS address.';
+  $('caution').textContent=demo?'Fictional training records. No live WMS links.':'Verify release, applicability and original documents in WMS.';
+  $('examples').innerHTML='Try '+chips([demo?'6Z03 rust rib 20':'rust rib 20','nose gear door mismatch','LH truss','"edge ligament"']);
+}
+function clearState(){
+  $('clear').hidden=!$('q').value;
+  $('shortcut').hidden=!!$('q').value;
+}
+const media=matchMedia('(max-width:570px)');
+function setPlaceholder(){$('q').placeholder=media.matches?'ID, SEQ or keywords':'Search by REQ, TEI, aircraft, part number or keywords'}
+setPlaceholder();media.addEventListener('change',setPlaceholder);
+const vals=['scope','seq','sub','year','priority','state','coverage','sort'], checks=['expand','related','all','released','wi'];
+function filters(){
+  const f={};for(const name of vals)f[name]=$(name).value.trim();
+  for(const name of checks)f[name]=$(name).checked;return f
+}
+function reset(){
+  for(const name of vals)$(name).value='';
+  for(const name of checks)$(name).checked=['expand','related'].includes(name);
+  $('related').disabled=false;
+}
+function loadError(message){
+  $('workspace').hidden=true;$('start').hidden=false;$('meter').hidden=true;$('choose').hidden=hosted;
+  $('loadHeading').textContent='Could not open archive';$('progressText').textContent=message;
+}
+function load(file,encoded,cache){
+  if(file&&hosted)return;
+  demo=!file&&edition==='demo';updateSource();
+  ready=false;clearTimeout(timer);if(worker)worker.terminate();
+  results=null;searchNo++;viewNo++;
+  $('list').replaceChildren();$('hints').hidden=true;$('nearSection').hidden=true;$('nearList').replaceChildren();
+  $('pager').hidden=true;$('filters').hidden=true;$('toggleFilter').setAttribute('aria-expanded','false');
+  $('workspace').hidden=true;$('start').hidden=false;$('choose').hidden=true;$('meter').hidden=false;
+  $('meter').value=0;$('loadHeading').textContent='Opening the archive';$('progressText').textContent='Preparing the local search index…';
+  try{
+    const src=URL.createObjectURL(new Blob([$('workerSource').textContent],{type:'text/javascript'}));
+    worker=new Worker(src);URL.revokeObjectURL(src);
+    worker.onerror=()=>loadError('The browser blocked or interrupted local indexing. Open this HTML in a full desktop browser with JavaScript and local workers enabled.');
+    worker.onmessage=({data:m})=>{
+      if(m.kind==='error'){
+        if(m.stage==='load')loadError(m.message);
+        else if(m.stage==='open')$('pane').textContent=m.message;
+        else if(m.seq===searchNo){$('total').textContent='Search unavailable';$('list').textContent=m.message;$('pager').replaceChildren();$('hints').hidden=true;$('nearSection').hidden=true}
+      }
+      if(m.kind==='progress'){
+        $('meter').value=m.percent;$('progressText').textContent=m.percent<5?'Unpacking the offline archive…':'Indexing requests and attachment text · '+m.percent+'%';
+      }
+      if(m.kind==='ready'){
+        info=m.info;ready=true;
+        for(const [id,arr] of [['sub',info.subs],['year',info.years.slice().reverse()],['priority',info.priorities],['state',info.states]]){
+          $(id).length=1;for(const name of arr)$(id).add(new Option(name,name))
+        }
+        $('summary').textContent=fmt(info.count)+' requests · '+fmt(info.detailed)+' detailed · '+fmt(info.pdf)+' PDF transcripts · '+fmt(info.pages)+' pages';
+        $('asOf').textContent=(demo?'Sample data':'Snapshot')+' · '+dateLabel(info.snapshot);
+        $('start').hidden=true;$('workspace').hidden=false;
+        $('q').value='';clearState();reset();run();
+      }
+      if(m.kind==='hits'&&m.seq===searchNo)displayHits(m);
+      if(m.kind==='record'&&m.seq===viewNo&&$('viewer').open){record=m;renderRecord()}
+    };
+    worker.postMessage({kind:'load',file,encoded,cache});
+  }catch(err){loadError(err.message)}
+}
+function run(){
+  if(!ready)return;clearTimeout(timer);
+  const f=filters();
+  const n=vals.filter(k=>k!=='sort'&&f[k]).length+checks.filter(k=>f[k]!==['expand','related'].includes(k)).length;
+  $('filterCount').textContent=n?'('+n+')':'';
+  $('active').hidden=!n||!$('filters').hidden;
+  const labels={seq:'Aircraft',scope:'Within',priority:'Priority',sub:'Subsystem',coverage:'Coverage',year:'Year',state:'Status'};
+  $('active').innerHTML=[...vals,...checks].filter(k=>k!=='sort'&&(checks.includes(k)?f[k]!==['expand','related'].includes(k):!!f[k])).map(k=>{
+    const el=$(k),label=checks.includes(k)?el.parentElement.textContent.trim()+(f[k]?'':' off'):labels[k]+' · '+(el.selectedOptions?.[0]?.textContent||f[k]);
+    return '<button data-remove="'+k+'" title="Remove filter">'+esc(label)+' ×</button>'
+  }).join('');
+  clearState();
+  $('total').textContent='Searching…';
+  worker.postMessage({kind:'search',seq:++searchNo,q:$('q').value.trim(),filters:f});
+}
+function chips(arr){return arr.map(v=>'<button type="button" data-query="'+esc(v)+'">'+esc(v)+'</button>').join('')}
+function copyAction(it,kind,value){
+  return '<copy-action record="'+esc(it.id)+'" kind="'+kind+'" value="'+esc(value)+'"></copy-action>';
+}
+function wmsLinks(it){
+  return it.url?copyAction(it,'link',it.url)+'<a class="external" href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Open '+esc(it.id)+' in WMS">Open WMS ↗</a>':'';
+}
+function resultCard(it,i,near){
+  const data=[has(it.seq)?it.seq:'',has(it.buno)?'BuNo '+it.buno:'',has(it.pn)?'P/N '+it.pn:'',it.sub,it.pdf?it.pdf+' PDF'+(it.pdf>1?'s':''):''].filter(Boolean);
+  const why=[it.reason,it.via.length?'Matched '+[...new Set(it.via)].join(', '):'',it.missing.length?'Missing '+it.missing.join(', '):''].filter(Boolean);
+  const target='data-index="'+i+'" data-near="'+Number(near)+'"';
+  const caption=it.label==='Problem'?'':'<b>'+esc(it.label)+'</b>';
+  const more=it.tab==='docs'&&it.page?'View page '+Number(it.page):it.url?'':'View record';
+  return '<article class="hit"><div class="row"><span class="number"><span class="id">'+esc(it.id)+'</span>'+copyAction(it,'ID',it.id)+'</span>'+status(it)+'<time class="date">'+dateLabel(it.date)+'</time></div>'+
+    '<h3><button class="case-title" '+target+'>'+marked(it.title,it.used)+'</button></h3>'+
+    '<div class="snip">'+caption+marked(it.text,it.used)+'</div>'+(why.length?'<div class="why">'+esc(why.join(' · '))+'</div>':'')+
+    '<div class="byline"><div class="meta">'+data.map(d=>'<span class="'+(d===it.seq?'aircraft':'')+'">'+marked(d,it.used)+'</span>').join('')+'</div>'+
+    '<div class="inline-links">'+copyAction(it,'title',it.title)+(more?'<button class="link" '+target+'>'+more+'</button>':'')+wmsLinks(it)+'</div></div></article>'
+}
+function pager(id,start,end,total,size,attr){
+  const el=$(id);
+  el.hidden=total<=size;
+  el.innerHTML=el.hidden?'':'<button '+attr+'="'+(start-size)+'" '+(start?'':'disabled')+'>Previous</button><span>'+fmt(start+1)+' to '+fmt(end)+' of '+fmt(total)+'</span><button '+attr+'="'+end+'" '+(end<total?'':'disabled')+'>Next</button>';
+}
+function displayHits(m){
+  if(!results){
+    $('workspace').classList.add('opening');
+    setTimeout(()=>$('workspace').classList.remove('opening'),1100);
+  }
+  results=m;
+  $('total').textContent=fmt(m.total)+(m.total===1?' request':' requests');
+  const parts=[];
+  if(m.corrections.length)parts.push('<div>Spelling · '+m.corrections.map(([a,b])=>esc(a)+' → <b>'+esc(b)+'</b>').join(', ')+'</div>');
+  const expansions=m.alternatives.filter(x=>!/^\w*\d/.test(x)).slice(0,6);
+  if(expansions.length)parts.push('<div>Also matched · '+expansions.map(esc).join(', ')+'</div>');
+  if(m.nearTotal&&m.total)parts.push('<button class="link" data-jump-related>See '+fmt(m.nearTotal)+' related '+(m.nearTotal===1?'request':'requests')+' ↓</button>');
+  $('hints').hidden=!parts.length;$('hints').innerHTML=parts.join('');
+  $('list').innerHTML=m.items.map((it,i)=>resultCard(it,i,false)).join('')||
+    (m.nearTotal?'<div class="blank">No request matched every term. The closest results are below.</div>':'<div class="blank"><h3>No match in this snapshot</h3>Try fewer words, check the number or remove a filter. Some requests only have index entries.</div>');
+  pager('pager',m.offset,m.offset+m.items.length,m.total,20,'data-skip');
+  $('nearSection').hidden=!m.nearTotal;
+  $('nearTotal').textContent=fmt(m.nearTotal);
+  $('nearList').innerHTML=m.nearItems.map((it,i)=>resultCard(it,i,true)).join('');
+  pager('nearPager',m.nearOffset,m.nearOffset+m.nearItems.length,m.nearTotal,8,'data-near-skip');
+  if(m.scrollTo)$(m.scrollTo).scrollIntoView({block:'start'});
+}
+function openRecord(next){
+  route=next;record=null;
+  $('recordId').textContent=route.id;$('recordTitle').textContent='Opening record…';for(const [id,label] of [['copy','ID'],['copyTitle','title'],['copyLink','link']]){
+    const b=$(id);clearTimeout(b.restoreTimer);delete b.dataset.restore;b.textContent='Copy '+label;
+  }
+  $('pane').replaceChildren();$('tabs').replaceChildren();$('stateLine').replaceChildren();$('back').hidden=!stack.length;$('wms').hidden=true;$('copyLink').hidden=true;
+  if(!$('viewer').open)$('viewer').showModal();
+  worker.postMessage({kind:'open',id:route.id,seq:++viewNo});
+}
+function renderRecord(){
+  const {m,documents}=record;
+  $('recordTitle').textContent=m.title;
+  $('stateLine').innerHTML=status(m)+'<span>'+esc([m.seq,m.buno,m.sub,dateLabel(m.date)].filter(has).join(' · '))+'</span>';
+  if(m.url){$('wms').href=m.url;$('wms').hidden=false;$('copyLink').hidden=false;$('copyLink').dataset.copyUrl=m.url;$('copyLink').textContent='Copy link'}
+  $('foot').textContent=demo?'Fictional example. No maintenance authority.':'Snapshot '+dateLabel(info.snapshot)+' · Confirm current release, applicability and original documents in WMS.';
+  const tabs=[['request','Request'],['engineering','Engineering'],['docs','Attachments ('+(documents.length+(m.other||0))+')'],['related','Related'],['source','Source text']];
+  $('tabs').innerHTML=tabs.map(([id,name])=>'<button data-tab="'+id+'">'+name+'</button>').join('');
+  showTab(route.tab||'request')
+}
+function pairs(items){
+  return '<dl>'+items.filter(x=>x[1]!==undefined).map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v||'Not listed')+'</dd></div>').join('')+'</dl>'
+}
+function section(label,text){return text?'<h3>'+esc(label)+'</h3><p class="txt">'+marked(text,route.used)+'</p>':''}
+function relatedButton(m,hint){
+  if(m.missing)return '<p>'+esc(hint)+' · '+esc(m.id)+' (outside this export)</p>';
+  return '<div class="case-link"><button class="related" data-link="'+esc(m.id)+'"><span class="row"><span class="id">'+esc(m.id)+'</span>'+status(m)+'</span><b class="case-title">'+esc(m.title)+'</b><span class="small">'+esc(hint)+'</span></button><div class="inline-links">'+copyAction(m,'title',m.title)+wmsLinks(m)+'</div></div>'
+}
+function showTab(tab){
+  const {m,body,documents,raw,links,similar}=record;
+  route.tab=tab;
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(tab===b.dataset.tab));
+  const problem=section('Statement of problem',body.problem);
+  const notice=!m.detail?'<div class="banner warn">Index only. This export has the search result but no detailed response or attachment inventory.</div>':'';
+  const phase=pairs([['REQ status',m.status],['REQ approval',dateLabel(m.requestApproved)],['WMS disposition',m.disp],['TEI number',m.tei],['TEI status',m.teiStatus],['TEI approval',dateLabel(m.approved)]]);
+  const conflict=m.dispDetail&&m.dispDetail!==m.disp?'<div class="banner warn">The detail view lists '+esc(m.dispDetail)+'. The search field differs. Verify in WMS.</div>':'';
+  let html=notice+conflict;
+  if(tab==='request'){
+    html+=pairs([['Aircraft SEQ',m.seq],['BuNo',m.buno],['Subsystem',m.sub],['Priority',m.priority],['Part number',m.pn],['Nomenclature',m.part],['Serial number',m.serial],['WO / Link / MRP',m.wo]])+problem+section('Applicable references',body.refs)+'<h3>Workflow</h3>'+phase+
+      pairs([['MAL',m.mal],['Zone',m.zone],['Submitted',dateLabel(m.date)]]);
+  }else if(tab==='engineering'){
+    html+=phase;
+    if(m.teiStatus==='DRAFT')html+='<div class="banner warn">Draft TEI in this snapshot. REQ approval does not establish TEI release.</div>';
+    if(m.detail)html+=pairs([['Follow-up flag',m.follow],['Repeat TEI',m.repeat]])+'<p class="small">Conditional holds can appear in the work instructions even when the follow-up flag is No.</p>';
+    html+=section('TEI detailed instructions',body.instructions)||'<p>No detailed TEI instruction text in this record.</p>';
+    documents.forEach((a,i)=>{if([1,2,3,9].includes(a.type))html+='<button class="related" data-doc="'+i+'"><span class="id">'+esc(a.name)+'</span><span class="small">'+a.pages+(a.pages===1?' page · ':' pages · ')+esc(a.review)+'</span></button>'});
+  }else if(tab==='docs'){
+    if(documents.length){
+      const k=Math.max(0,Math.min(route.doc||0,documents.length-1));route.doc=k;const a=documents[k];
+      const pp=a.text.split(/(?=^={5,}\s*PAGE\s+\d+\s+OF\s+\d+)/m);
+      if(pp.length>1&&!/^={5,}\s*PAGE/.test(pp[0]))pp.shift();
+      const page=Math.min(pp.length,Math.max(1,route.page||1));route.page=page;
+      html+='<label for="docName"><b>PDF transcript</b></label><select id="docName">'+documents.map((x,i)=>'<option value="'+i+'" '+(i===k?'selected':'')+'>'+(i+1)+'. '+esc(x.name)+'</option>').join('')+'</select>';
+      html+='<div class="small">'+esc(a.name)+' · '+a.pages+(a.pages===1?' page':' pages')+'</div><div class="banner '+(a.review.startsWith('Flagged')?'warn':'muted')+'">'+esc(a.review)+' · Check original figures and dimensions. This view contains transcribed text.</div>';
+      html+='<div class="row docbar"><button class="minor" data-page="'+(page-1)+'" '+(page<=1?'disabled':'')+'>Previous</button><label>Page <input id="jump" type="number" value="'+page+'" min="1" max="'+pp.length+'"> of '+pp.length+'</label><button class="minor" data-page="'+(page+1)+'" '+(page===pp.length?'disabled':'')+'>Next</button><button class="link" id="wrap">'+(route.layout?'Wrap text':'Keep layout')+'</button></div>';
+      const re=occurrences(route.focusTerms||route.used);
+      if(re){const pages=pp.flatMap((p,i)=>reClone(re).test(p)?[i+1]:[]);if(pages.length)html+='<div class="small">Matched pages · '+pages.map(n=>'<button class="link matchpage" data-page="'+n+'">'+n+'</button>').join('')+'</div>'}
+      const text=route.layout?pp[page-1]:pp[page-1].replace(/^[+|][+| -]+$/gm,'').replace(/^[|] ?|\s*[|]$/gm,'').replace(/ {3,}/g,'  ').replace(/\n{3,}/g,'\n\n');
+      html+='<pre class="'+(route.layout?'verbatim':'')+'">'+marked(text,route.used)+'</pre>';
+    }else if(m.detail)html+='<p>No saved PDF transcript on this request.</p>';
+    if(m.other){
+      const names=Array.from(raw.split('\nBEGIN ATTACHMENT | ')[0].matchAll(/^WMS SLOT \d+ \| (.+)$/gm),a=>a[1]);
+      html+=section('Other attachments · names only',names.join('\n')||m.other+' listings. See source text.');
+    }
+  }else if(tab==='related'){
+    html+='<h3>WMS relationships</h3>'+(links.map(x=>relatedButton(x.record,x.type)).join('')||'<p>No links recorded in this export.</p>')+
+      '<h3>Similar wording and parts</h3><p class="small">Ranked locally by shared terms. These suggestions are separate from WMS relationships.</p>'+
+      (similar.map(x=>relatedButton(x.record,'Shared terms · '+x.terms.join(', '))).join('')||'<p>No strong text matches.</p>');
+  }else if(tab==='source'){
+    html+='<h3>Original request record</h3><pre>'+marked(raw,route.used)+'</pre>';
+  }
+  $('pane').innerHTML=html;$('pane').scrollTop=0;
+}
+$('guide').onclick=()=>$('manual').showModal();
+$('dismiss').onclick=()=>$('manual').close();
+$('close').onclick=()=>$('viewer').close();
+$('viewer').onclose=()=>{record=null;stack=[];$('pane').replaceChildren()};
+if(!hosted)$('change').onclick=$('choose').onclick=()=>$('picker').click();
+$('picker').onchange=()=>{const f=$('picker').files[0];if(f)load(f);$('picker').value=''};
+$('back').onclick=()=>{if(stack.length)openRecord(stack.pop())};
+$('copy').onclick=()=>copyText($('copy'),route.id,'ID');
+$('copyTitle').onclick=()=>record&&copyText($('copyTitle'),record.m.title,'Title');
+$('copyLink').onclick=()=>record&&copyText($('copyLink'),record.m.url,'Link');
+$('toggleFilter').onclick=()=>{
+  $('filters').hidden=!$('filters').hidden;
+  $('toggleFilter').setAttribute('aria-expanded',String(!$('filters').hidden));
+  $('active').hidden=!$('filters').hidden||!$('filterCount').textContent;
+};
+$('clear').onclick=()=>{$('q').value='';run();$('q').focus()};
+$('reset').onclick=()=>{reset();run()};
+$('searchBox').onsubmit=e=>{e.preventDefault();run()};
+$('q').oninput=$('seq').oninput=()=>{clearState();clearTimeout(timer);timer=setTimeout(run,165)};
+for(const id of [...vals,...checks])$(id).onchange=()=>{
+  if(id==='expand'){$('related').disabled=!$('expand').checked;$('related').checked=$('expand').checked}
+  if(id==='released'&&$('released').checked)$('coverage').value='';
+  if(id==='coverage'&&['draft','index'].includes($('coverage').value))$('released').checked=false;
+  run();
+};
+$('workspace').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.remove){
+    if(checks.includes(d.remove))$(d.remove).checked=['expand','related'].includes(d.remove);
+    else $(d.remove).value='';
+    $(d.remove).onchange();return;
+  }
+  if(d.query!==undefined){$('q').value=d.query;run()}
+  if(d.index!==undefined){const it=(d.near==='1'?results.nearItems:results.items)[Number(d.index)];stack=[];openRecord({id:it.id,tab:it.tab,doc:it.doc,page:it.page,used:it.used,focusTerms:it.focusTerms})}
+  if(d.jumpRelated!==undefined)$('nearSection').scrollIntoView({block:'start'});
+  if(d.skip!==undefined||d.nearSkip!==undefined){
+    worker.postMessage({kind:'page',offset:Number(d.skip??results.offset),nearOffset:Number(d.nearSkip??results.nearOffset),
+      scrollTo:d.nearSkip!==undefined?'nearSection':'total',seq:++searchNo})
+  }
+};
+$('viewer').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!record)return;const d=b.dataset;
+  if(d.tab)showTab(d.tab);
+  if(d.link){stack.push(route);openRecord({id:d.link,tab:'request',used:[]})}
+  if(d.doc!==undefined){route.doc=Number(d.doc);route.page=1;showTab('docs')}
+  if(d.page!==undefined){route.page=Number(d.page);showTab('docs')}
+  if(b.id==='wrap'){route.layout=!route.layout;showTab('docs')}
+});
+$('pane').onchange=e=>{
+  if(e.target.id==='docName'){route.doc=Number(e.target.value);route.page=1;showTab('docs')}
+  if(e.target.id==='jump'){route.page=Math.floor(Number(e.target.value));showTab('docs')}
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.activeElement===$('q')&&$('q').value){e.preventDefault();$('clear').click();return}
+  if(e.key==='/'&&ready&&!$('viewer').open&&!$('manual').open&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();$('q').focus();$('q').select()}
+});
+updateSource();
+const archiveEl=$('archive');
+if(hosted&&!demo)loadError('Open this reader as a local HTML file. Only the fictional demo is designed for hosting.');
+else if(archiveEl.textContent.trim()){load(null,archiveEl.textContent.trim(),$('prebuilt').textContent.trim());archiveEl.remove();$('prebuilt').remove()}
+else{
+  $('loadHeading').textContent='Open your master TXT';$('progressText').textContent='Select the consolidated T-6 master to search requests, work instructions and PDF transcripts.';
+  $('meter').hidden=true;$('choose').hidden=hosted;
+}
+</script>
+</body></html>
