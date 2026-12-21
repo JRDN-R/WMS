@@ -2,6 +2,12 @@
 
 [Get the offline reader (.zip)](https://jrdn-r.github.io/WMS/T6_Search_Reader.zip) · [Try the fictional demo](https://jrdn-r.github.io/WMS/)
 
+## Make a single offline HTML
+
+Open the [offline builder](https://jrdn-r.github.io/WMS/offline.html) in Edge or Chrome and choose **Save builder HTML**. You can also press **Ctrl+S** and save the page as HTML only. The online page contains no data and cannot open your TXT.
+
+On a computer authorized for your records, open the saved builder. Select **Choose master TXT**, pick your consolidated TXT, then click **Save T6_Offline.html**. The builder verifies the copy against your TXT. Open the resulting HTML to search. Keep it with the original data because it contains the entire file.
+
 ## Offline reader
 
 1. Download **T6_Search_Reader.zip** on an authorized computer. In Windows, right-click the ZIP and choose **Extract All**.
