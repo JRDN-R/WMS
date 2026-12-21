@@ -1,11 +1,11 @@
 # T-6 Engineering Search
 
-[Get the offline reader](https://jrdn-r.github.io/WMS/T6_Search_Reader.html) · [Try the fictional demo](https://jrdn-r.github.io/WMS/)
+[Get the offline reader (.zip)](https://jrdn-r.github.io/WMS/T6_Search_Reader.zip) · [Try the fictional demo](https://jrdn-r.github.io/WMS/)
 
 ## Offline reader
 
-1. Select **Download reader** and save T6_Search_Reader.html.
-2. Open the saved HTML in Edge or Chrome on an authorized computer.
+1. Download **T6_Search_Reader.zip** on an authorized computer. In Windows, right-click the ZIP and choose **Extract All**.
+2. Open **T6_Search_Reader.html** from the extracted folder in Edge or Chrome.
 3. Select **Choose master TXT** and choose your local consolidated export.
 
 The reader includes the search engine, the attachment viewer and all controls. It contains no records or prebuilt index. It indexes the TXT on your computer each time you open it. File selection is disabled on the hosted pages. **Open WMS** requires your usual authorized access. The only saved preference is the light or dark theme.
