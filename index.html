@@ -3676,7 +3676,7 @@ if(hosted&&edition==='reader'){
   $('meter').hidden=true;
   $('zipReader').hidden=false;
 }
-else if(hosted&&!demo)loadError('Open this reader as a local HTML file. Only the fictional demo is designed for hosting.');
+
 else if(archiveEl.textContent.trim()){load(null,archiveEl.textContent.trim(),$('prebuilt').textContent.trim());archiveEl.remove();$('prebuilt').remove()}
 else{
   $('loadHeading').textContent='Open your master TXT';$('progressText').textContent='Select the consolidated T-6 master on this computer. The reader indexes the file locally. No file or query is uploaded.';
