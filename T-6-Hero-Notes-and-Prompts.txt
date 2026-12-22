@@ -1,0 +1,73 @@
+T-6 ENGINEERING SEARCH
+Artwork notes and generation prompts
+
+Image files
+
+T-6-Engineering-Search-Hero.webp and T-6-Engineering-Search-Hero.png
+1664 × 936 pixels, 16:9. The WebP and PNG have identical decoded RGB pixels. Use the WebP for the website hero or the PNG for editors that require it. If the container is narrower than the artwork, fit the whole image to preserve the title.
+
+T-6-Engineering-Search-Preview.png
+1200 × 630 pixels. The margins are balanced around the artwork for a wide link preview.
+
+Suggested alt text
+
+T-6 Engineering Search. A right-facing T-6 trainer with airframe details and five equations. A line connects the stress concentration factor to the corner of an access panel.
+
+Illustration references
+
+The supplied T-6 structural repair manual informed the drawing. Relevant sections include 51-00-00, figures 2, 3 and 5 for frames, stringers and stabilizer ribs, 52-00-01, figure 00-01 for the right-side door arrangement, and 53-00-01, figure 00-01 for the fuselage structure. The illustration simplifies the geometry. It is for visual identification only.
+
+The five equations are general engineering relationships. They do not provide aircraft-specific design values or maintenance criteria.
+
+• At the panel corner, the theoretical stress concentration factor compares peak stress with nominal stress for the chosen reference section.
+  [University of Washington, Stress Concentrations](https://courses.washington.edu/mengr556/StressConcentrations.pdf#page=7)
+• Above the canopy, the lift equation relates lift to air density, speed, wing area and lift coefficient.
+  [NASA Glenn, Lift Equation](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/)
+• Beneath the tail, the negative pitching moment slope is a condition for longitudinal static stability about trim.
+  [MIT, Aircraft Stability and Control, Lecture 2](https://ocw.mit.edu/courses/16-333-aircraft-stability-and-control-fall-2004/99dac83da0ad7eb8906ebac40e9e6ae1_lecture_2.pdf#page=3)
+• Beneath the wing, the elastic beam flexure formula gives normal stress from a bending moment.
+  [LSU, Mechanics of Materials, Flexural Stresses in Beams](https://www.lsu.edu/eng/docs/FE-Exam-Review/festrengthofmaterials0930.pdf#page=17)
+• Beneath the nose, the parabolic drag polar combines zero-lift and lift-induced drag.
+  [NASA Glenn, Induced Drag Coefficient](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/induced-drag-coefficient/)
+
+Built-in image generation prompts
+
+Each step edited the preceding artwork, starting with the supplied banner.
+
+1. Wide composition
+
+Redesign the supplied strip as a finished wide 16:9 landscape title graphic. Use the attached image as the edit target and visual identity reference. Completely remove the dataset label, divider and date. The one and only title must read exactly "T-6 ENGINEERING SEARCH" on one horizontal line. 
+
+Make the composition feel like the cover of a beautifully art-directed modern aerospace engineering monograph. On a clean near-white #FCFCFD ground, center a large, precise, refined version of the reference aircraft drawing ABOVE the title. A single T-6 Texan II turboprop trainer seen in strict side elevation, tail left, nose to the right, horizontal, gear retracted, distinctive stepped tandem bubble canopy, small spinner and slender vertical propeller. Preserve the silhouette of the original sketch. Render it as exquisite, sharp, dark ink-navy technical linework, confident outer line and much finer panel seams, subtle cockpit and control surface details, very restrained cool slate-blue accents in glass and underside, mostly white interior. Surround it with elegant whisper-light blue-grey drafting marks drawn from the original, a calibrated partial arc by the tail, delicate centerline, dimension arrows, angle of attack construction at the nose, and the original small handwritten lift equation L = ½ ρ V² S Cₗ. Keep these quiet, airy and extremely precise. No other captions, numbers or aircraft markings.
+
+Let the aircraft and its construction drawing span about 66% of the width in the upper middle, with generous white breathing room. Beneath the illustration set the single-line title "T-6 ENGINEERING SEARCH" across about 84% of the canvas, optically centered. Preserve the original generously tracked, uppercase, geometric modern sans-serif lettering, deep midnight navy #171E2C. Give the typography a little distinctive aerospace character with a slightly heavier custom T-6, confidently cut terminals and beautifully balanced spacing, with ENGINEERING SEARCH in a refined light-to-regular weight. Clear visual separation between drawing and title. Balance the entire group vertically on the page. Beautifully simple, crisp, graphic, and polished. No subtitle, no footer, absolutely no date, no dataset, no divider, no frame, no gradients, no mockup, no shadows, no extra logos. Deliver full bleed 16:9.
+
+2. Engineering equations
+
+Edit the attached finished T-6 hero artwork. Keep it looking exactly like this, with one intentional change: integrate three additional, fully accurate aerospace engineering equations as beautifully typeset drafting annotations. Wide landscape 16:9. Preserve the EXACT clean single-line title "T-6 ENGINEERING SEARCH", the slightly heavier T-6, the refined letterspacing, the illustrated right-facing airplane, canopy reflections, dark navy linework, near-white background, gray-blue palette and elegant white space. Maintain the light drafting arc around the tail, the angle α at upper right, and the existing correct lift equation above the canopy. Keep all content centered in the middle 70 percent of the image height and central 80 percent of its width, so neither the title nor formulas will be clipped on hero crops.
+
+Replace the long horizontal dimension arrow below the plane with one evenly spaced row of three crisp engineering annotations in soft slate blue, each small but legible, with clean, precise, italic textbook math typography, in visual harmony with the lift equation. One beneath the tail, one beneath the wing, one beneath the nose. Keep the surrounding drafting marks light and restrained. Use the following equations EXACTLY as typeset mathematics, with stacked fractions, real subscripts and superscripts. Never print LaTeX source or explanatory captions.
+Left, beneath tail: \(\frac{\partial C_m}{\partial \alpha}<0\)
+Middle, beneath wing: \(\sigma=-\frac{My}{I}\)
+Right, beneath nose: \(C_D=C_{D0}+\frac{C_L^2}{\pi e\,AR}\)
+The right-hand numerator is C with a subscript L and a superscript 2. Denominator is lowercase Greek pi, lowercase e, capital A, capital R.
+The original lift equation at the top stays \(L=\frac{1}{2}\rho V^2 S C_L\). Give all four formulas the same consistent professional mathematical letterforms and slightly darker muted blue-gray color to be readable even at reduced scale. Meticulously check the Greek letters, derivatives and fraction bars.
+The navy title underneath remains the boldest element with clear breathing room above and below it. No date, no dataset, no additional text or formulas, no tags, no watermarks. Maintain the original artwork's polish and clarity, high resolution, clean and minimal.
+
+3. Structural details and stress concentration
+
+Edit the supplied finished 16:9 aerospace hero illustration, using this exact artwork as the base. Preserve exactly the same right-facing T-6 silhouette, canopy reflections, proportions, clean navy and slate blue palette, the white negative space, and the beautifully tracked navy single-line title “T-6 ENGINEERING SEARCH” with the weight change after T-6. Keep the framing and the title size and position. Two precise improvements, both relating to airframe structure.
+
+1. Refine the plane itself with meaningful, crisp structural linework. On the right-hand side of the fuselage between the tail and the rear cockpit, draw TWO separate flush access hatches: a small horizontal rounded rectangle and, a little farther forward under the rear edge of the canopy, a slightly larger rounded square. White panel faces with clean blue-gray inset outlines, tiny latch and fastener details. Both sit at mid-depth of the fuselage. Use fine, subtle pale steel-blue drafting strokes to show the underlying transverse frames and longitudinal stringers following the tapered fuselage, fading in and out behind the white skin, meeting the hatch outlines. Echo this light structural drawing with a few rib and spar lines within the tail fin, subtle rivet lines, a small flush hatch low on the fuselage just ahead of the wing, precise cowling seams and a small exhaust near the nose. Keep the dark ink outer contours dominant. This should be a restrained engineering illustration, not a see-through skeletal airplane. No numbers or labels on the plane.
+
+2. Above the two access hatches add one NEW accurate engineering annotation: \(K_t=\frac{\sigma_{\mathrm{max}}}{\sigma_{\mathrm{nom}}}\) in crisp slate-blue textbook mathematical italics. Capital K with subscript t, equals, then a stacked fraction, lowercase Greek sigma with subscript "max" over lowercase Greek sigma with subscript "nom". A fine understated blue-gray leader line runs from under this formula to the rounded corner of one of the two hatches, ending in a tiny dot. Position this formula in the open space just right of the tail fin. Move the original lift equation a little to the right above the cockpit to balance them, and preserve the angle α drawing at upper right. Leave clean white space between all elements.
+Preserve the four original equations EXACTLY with no character changes. The upper lift formula reads \(L=\frac{1}{2}\rho V^2 S C_L\). The exact same three equations below the aircraft from left to right are \(\frac{\partial C_m}{\partial\alpha}<0\) and \(\sigma=-\frac{My}{I}\) and \(C_D=C_{D0}+\frac{C_L^2}{\pi e\,AR}\). Professional typeset mathematics with accurate fractions, subscripts and superscripts. Never render literal LaTeX. Only five equations in total. All typography must be sharp and precise. Nothing else added. No dataset, dates, captions, dimensions, identification codes, legend, watermark or extra graphics. A sophisticated, exceptionally clean aerospace engineering title image designed to be legible in wide web previews.
+
+4. Final access panel layout
+
+Perform a highly localized correction to the two access doors on the white fuselage of this finished 16:9 title image. Keep the remainder of the image unchanged, including every single mathematical symbol and every title letter.
+
+The area to correct is directly below the K-sub-t annotation, between the vertical tail fin and the wing, just behind the canopy. There are currently THREE rectangular hatches here, with two in an upper row and an unwanted light square below them. Remove the unwanted lower square completely, restoring the plain white aircraft skin with fine frame and stringer lines. This part of the fuselage should have exactly TWO access doors in total in a single horizontal row. Make these two doors slightly larger, completely closed, inset rounded rectangular doors side by side, and center both halfway up the side of the white fuselage, straddling its horizontal centerline. The left door is a landscape rectangle, the right door is a taller rounded square. Allow a little white space separating them. Give both restrained fine blue-gray outlines with small hinge and latch details. No dark fills. Let the slender K-sub-t leader line end precisely ON the top left rounded corner of the right-hand door. No marks, extra hatches or windows below the two. Leave the rest of the airplane exactly as it is, including the little hatch at the front of the wing near the nose.
+
+Do not change the drawing or text outside this correction area. Preserve the subtle pale blue structural frame, stringer and rivet lines, clean white background, propeller, tail construction, all five equations, the angle alpha sketch, the single-line title "T-6 ENGINEERING SEARCH", the margins and the exact original 16:9 composition. The five equations must still read \(K_t=\frac{\sigma_{\mathrm{max}}}{\sigma_{\mathrm{nom}}}\), \(L=\frac12\rho V^2 S C_L\), \(\frac{\partial C_m}{\partial\alpha}<0\), \(\sigma=-\frac{My}{I}\), \(C_D=C_{D0}+\frac{C_L^2}{\pi e\,AR}\), with precise, legible typeset mathematics exactly as in the input. No added text of any kind. Exceptionally sharp, clean publication-quality artwork.
+
